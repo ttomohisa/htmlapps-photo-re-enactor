@@ -49,7 +49,7 @@ v1.0.0 completes the first release scope: reference-photo overlay shooting, manu
 ## 4. States
 
 - `empty`: no reference image; primary action is choosing one.
-- `loading-reference`: image is decoding; old camera/result state is invalidated.
+- `loading-reference`: image is decoding; old camera work is invalidated; the previous result is kept until successful decode.
 - `ready`: reference preview is available; camera permission has not been requested yet.
 - `starting-camera`: camera permission / stream startup in progress.
 - `camera`: live camera and Ghost overlay are active.
@@ -114,6 +114,8 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 
 v1.2.0 combines stacked JPEG export with the refreshed reference and export UI. Automated checks cover source, checked-in root HTML and both generated standalone forms. Real-camera, touch, visual and browser-network tests remain separate release checks.
 
+- Reference selection is latest-attempt-wins; invalid replacements preserve the previous reference and result.
+- Camera startup, switching, capture encoding and wake-lock acquisition discard obsolete completions. Capture snapshots both images before encoding.
 - Release publishing runs on a main-branch version increase, builds and checks both HTML variants, then creates the version tag and release with SHA-256 checksums.
 
 ## v1.1.0 camera UI refresh

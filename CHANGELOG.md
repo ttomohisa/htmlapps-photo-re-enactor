@@ -2,6 +2,8 @@
 
 ## [1.2.0] - 2026-12-03
 
+- Guard reference decoding, camera startup/switching, capture encoding and wake-lock acquisition against stale asynchronous completions. Preserve the previous result on invalid replacement.
+
 - Add main-branch automatic release publication with verified versioned HTML assets and SHA-256 checksums.
 
 - Simplify reference review and reorganize result exports into compact format-specific groups with contextual save actions; remove duplicate fixed mobile result buttons.

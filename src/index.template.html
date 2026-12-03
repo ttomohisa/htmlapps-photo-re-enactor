@@ -1181,7 +1181,7 @@
       <ol>
         <li data-i18n="helpStep1">同じ構図で撮り直したい元写真を選びます。この時点ではカメラを起動しません。</li>
         <li data-i18n="helpStep2">元写真を確認して「撮影を開始」を押します。ライブ映像に元写真が半透明で重なります。</li>
-        <li data-i18n="helpStep3">元写真を1本指で移動、2本指で拡大・回転して構図を合わせます。PCではドラッグとマウスホイールも使えます。</li>
+        <li data-i18n="helpStep3">構図ガイドが使える場面では、左右・上下・距離・傾きのうち現在もっとも大きいずれを1つ案内します。ガイドをOFFにして手動だけでも撮影できます。</li>
         <li data-i18n="helpStep4">撮影後は写真・比較JPEG・比較HTMLを保存できます。比較JPEGの配置は左右または上下（上がBefore、下がAfter）から選べます。</li>
       </ol>
       <p data-i18n="helpExportSnapshot">比較保存は操作時点の写真と設定を使います。保存中に別の元写真や新しい撮影結果へ変わると中止します。配置は再読み込みで左右に戻ります。</p>
@@ -1343,12 +1343,12 @@ SOFTWARE.</pre>
           exportHtmlTitle: 'Save comparison HTML?', exportHtmlPrivacy: 'The comparison HTML embeds both the reference and captured photo. Sharing the HTML also shares those photos.', exportHtmlOffline: 'The HTML opens by itself without external network access.', cancel: 'Cancel',
           buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at', licenseTextTitle: 'Full license text',
           helpTitle: 'How to use & notes', close: 'Close', helpBasicsTitle: 'Basics', helpStep1: 'Choose the reference photo you want to recreate. The camera does not start yet.', helpStep2: 'Review the reference and press Start shooting. Choose Ghost, Outline, Blink, or Split depending on which view is easiest to line up.', helpStep3: 'When automatic guidance is available, it shows the single largest offset among left/right, up/down, distance, and tilt. You can turn the guide off and shoot manually at any time.', helpStep4: 'Use a timer if needed, then take the photo. Save the captured photo, a comparison JPEG, or comparison HTML. Choose Side by side or Stacked (Before above After) for the JPEG layout.', helpExportSnapshot: 'Comparison exports use the photos and settings from when you start saving. Replacing the reference or captured result cancels an unfinished export. The JPEG layout resets to Side by side on reload.', helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Reference photos, camera video, and captured photos are processed only in the browser. This app does not send them to an external server or automatically store photos in browser storage.', helpNotesTitle: 'Notes', helpNoteCamera: 'Browser security rules normally require HTTPS or localhost for camera access. Camera capture may be unavailable when the standalone HTML is opened directly.', helpNoteManual: 'Automatic guidance may be unavailable for low-detail scenes, darkness, blur, or scenes that have changed substantially. Manual overlay shooting remains available.', helpNoteSave: 'The composition match is only an estimate of similarity to the reference composition, not a photo quality score, and it never blocks capture.',  helpOffline: 'There are no runtime network connections. Photos and camera video are processed fully locally.',
-          invalidFileTitle: 'Could not load the photo', invalidType: 'Choose a JPEG, PNG, or WebP photo.', tooLarge: 'Choose a photo smaller than 50 MB.', decodeFailed: 'The photo could not be displayed. The file may be damaged.', cameraUnavailableTitle: 'Could not use the camera', cameraPermission: 'Check this site’s camera permission in your browser. The reference photo is still available.', cameraMissing: 'No usable camera was found on this device.', cameraSecure: 'Camera capture is unavailable in this context. Open the app over HTTPS or localhost.', cameraGeneric: 'The camera could not start. Check your browser and device camera settings.', cameraSwitchFailed: 'Could not switch cameras. The previous camera was restored.', captureFailed: 'Could not create the captured image. Please try again.', saved: 'Photo saved', overlayReset: 'Reference position reset', cameraOnlyOne: 'No second camera is currently available to switch to.'
+          invalidFileTitle: 'Could not load the photo', invalidType: 'Choose a JPEG, PNG, or WebP photo.', tooLarge: 'Choose a photo no larger than 50 MB.', decodeFailed: 'The photo could not be displayed. The file may be damaged.', cameraUnavailableTitle: 'Could not use the camera', cameraPermission: 'Check this site’s camera permission in your browser. The reference photo is still available.', cameraMissing: 'No usable camera was found on this device.', cameraSecure: 'Camera capture is unavailable in this context. Open the app over HTTPS or localhost.', cameraGeneric: 'The camera could not start. Check your browser and device camera settings.', cameraSwitchFailed: 'Could not switch cameras. The previous camera was restored.', captureFailed: 'Could not create the captured image. Please try again.', saved: 'Photo saved', overlayReset: 'Reference position reset', cameraOnlyOne: 'No second camera is currently available to switch to.'
         }
       };
 
       const state = {
-        language: 'ja', phase: 'empty', sourceGeneration: 0,
+        language: 'ja', phase: 'empty', sourceGeneration: 0, cameraGeneration: 0,
         referenceFile: null, referenceUrl: '', referenceImage: null,
         stream: null, facing: 'environment', cameraCount: 0,
         transform: { tx: 0, ty: 0, scale: 1, rotation: 0, opacity: .5 },
@@ -1437,6 +1437,7 @@ SOFTWARE.</pre>
 
       function showScreen(name) {
         if (name !== 'result') clearResultBlinkTimer();
+        else if (state.resultCompareMode === 'blink' && !state.resultBlinkTimer) setResultCompareMode('blink');
         emptyScreen.hidden = name !== 'empty'; readyScreen.hidden = name !== 'ready'; cameraScreen.hidden = name !== 'camera'; resultScreen.hidden = name !== 'result';
         const overview = $('#startOverview');
         overview.hidden = name !== 'empty' && name !== 'ready';
@@ -1460,8 +1461,10 @@ SOFTWARE.</pre>
       }
       async function requestScreenWakeLock() {
         if (!('wakeLock' in navigator) || document.hidden || !state.stream || state.wakeLock) return;
+        const stream = state.stream, generation = state.cameraGeneration;
         try {
           const lock = await navigator.wakeLock.request('screen');
+          if (generation !== state.cameraGeneration || state.stream !== stream || document.hidden || state.wakeLock) { await lock.release(); return; }
           state.wakeLock = lock;
           lock.addEventListener('release', () => { if (state.wakeLock === lock) state.wakeLock = null; }, { once: true });
         } catch {}
@@ -1474,20 +1477,24 @@ SOFTWARE.</pre>
         try { navigator.vibrate?.(35); } catch {}
       }
       function stopCameraStream() {
+        ++state.cameraGeneration;
         cancelCountdown(true); stopGuideLoop(true); clearBlinkTimer(); releaseScreenWakeLock();
         if (state.stream) state.stream.getTracks().forEach(track => track.stop());
         state.stream = null; cameraVideo.srcObject = null;
+        shutterButton.disabled = true; switchCameraButton.disabled = true; $('#timerButton').disabled = true;
+        overlaySettings.open = false; timerPopover.hidden = true;
         state.pointers.clear(); state.twoPointerGesture = null; state.onePointerLast = null;
       }
       function clearCameraError() { $('#cameraError').classList.remove('is-visible'); $('#cameraErrorDetails').hidden = true; $('#cameraErrorDetailText').textContent = ''; }
       function showCameraError(messageKey, error = null) {
+        if (state.phase === 'result') { AppToast.show({ message: translate(messageKey) }); return; }
         $('#cameraErrorTitle').textContent = translate('cameraUnavailableTitle');
         $('#cameraErrorMessage').textContent = translate(messageKey);
         $('#cameraError').classList.add('is-visible');
         if (error?.message) { $('#cameraErrorDetails').hidden = false; $('#cameraErrorDetailText').textContent = error.message; }
       }
       function showFileError(messageKey) {
-        if (!state.referenceFile) { AppToast.show({ message: `${translate('invalidFileTitle')}: ${translate(messageKey)}` }); return; }
+        if (!state.referenceFile || state.phase === 'result') { AppToast.show({ message: `${translate('invalidFileTitle')}: ${translate(messageKey)}` }); return; }
         $('#cameraErrorTitle').textContent = translate('invalidFileTitle');
         $('#cameraErrorMessage').textContent = translate(messageKey);
         $('#cameraError').classList.add('is-visible');
@@ -1503,6 +1510,7 @@ SOFTWARE.</pre>
       async function buildOutlineOverlay() {
         clearOutline();
         if (!state.referenceImage) return;
+        const reference = state.referenceImage, generation = state.sourceGeneration;
         const w = Math.max(1, state.referenceImage.naturalWidth || 1), h = Math.max(1, state.referenceImage.naturalHeight || 1);
         const maxSide = 960, scale = Math.min(1, maxSide / Math.max(w, h));
         const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
@@ -1520,7 +1528,8 @@ SOFTWARE.</pre>
         }
         ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.putImageData(out, 0, 0);
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) return; state.outlineUrl = URL.createObjectURL(blob); outlineOverlay.src = state.outlineUrl;
+        if (!blob || generation !== state.sourceGeneration || state.referenceImage !== reference) return;
+        clearOutline(); state.outlineUrl = URL.createObjectURL(blob); outlineOverlay.src = state.outlineUrl;
       }
       function overlayModeHintKey() {
         if (state.overlayMode === 'outline') return 'overlayModeOutlineHint';
@@ -1547,7 +1556,7 @@ SOFTWARE.</pre>
         cameraStage.classList.toggle('mode-split', state.overlayMode === 'split');
         setSplitPosition(state.splitPosition);
         $('#overlayModeHint').textContent = translate(overlayModeHintKey());
-        if (state.overlayMode === 'blink') {
+        if (state.overlayMode === 'blink' && state.phase === 'camera') {
           ghostOverlay.hidden = false; ghostOverlay.style.visibility = 'visible';
           if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             state.blinkTimer = window.setInterval(() => { state.blinkVisible = !state.blinkVisible; ghostOverlay.style.visibility = state.blinkVisible ? 'visible' : 'hidden'; }, 720);
@@ -1558,7 +1567,11 @@ SOFTWARE.</pre>
         if (!['ghost','outline','blink','split'].includes(mode)) mode = 'ghost';
         state.overlayMode = mode;
         renderOverlayMode(); renderOverlayTransform();
-        if (mode === 'outline' && !state.outlineUrl) { await buildOutlineOverlay(); if (state.overlayMode === 'outline') renderOverlayMode(); }
+        if (mode === 'outline' && !state.outlineUrl) {
+          const generation = state.sourceGeneration;
+          try { await buildOutlineOverlay(); } catch { if (generation === state.sourceGeneration && state.overlayMode === 'outline') state.overlayMode = 'ghost'; }
+          if (generation === state.sourceGeneration && state.phase === 'camera') renderOverlayMode();
+        }
       }
 
       function resetOverlay(silent = false) {
@@ -1824,7 +1837,7 @@ SOFTWARE.</pre>
       }
 
       function beginCountdown() {
-        if (!state.stream || state.countdownActive || !state.timerSeconds) return;
+        if (state.phase !== 'camera' || !state.stream || shutterButton.disabled || state.countdownActive || !state.timerSeconds) return;
         state.countdownActive = true; shutterButton.disabled = true; switchCameraButton.disabled = true; $('#timerButton').disabled = true;
         $('#countdownOverlay').hidden = false; $('#countdownCancelButton').hidden = false;
         let remaining = state.timerSeconds; $('#countdownNumber').textContent = String(remaining);
@@ -1844,29 +1857,46 @@ SOFTWARE.</pre>
 
       async function loadReference(file) {
         if (!file) return;
-        stopCameraStream(); clearCapture(); clearCameraError();
-        if (!validImageType(file)) { if (state.referenceFile) showScreen('ready'); else showScreen('empty'); showFileError('invalidType'); return; }
-        if (file.size > 50 * 1024 * 1024) { if (state.referenceFile) showScreen('ready'); else showScreen('empty'); showFileError('tooLarge'); return; }
         const generation = ++state.sourceGeneration;
-        const newUrl = URL.createObjectURL(file);
+        stopCameraStream(); clearCameraError();
+        const restore = (key) => {
+          if (generation !== state.sourceGeneration) return;
+          $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
+          $('#retakeButton').disabled = false;
+          showScreen(state.capturedBlob ? 'result' : state.referenceFile ? 'ready' : 'empty');
+          showFileError(key);
+        };
+        if (!validImageType(file)) { restore('invalidType'); return; }
+        if (file.size > 50 * 1024 * 1024) { restore('tooLarge'); return; }
+        state.phase = 'loading-reference';
+        $('#startCameraButton').disabled = true;
+        $('#retakeButton').disabled = true;
+        let newUrl = '';
         const image = new Image();
-        image.decoding = 'async'; image.src = newUrl;
         try {
-          if (image.decode) await image.decode(); else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+          newUrl = URL.createObjectURL(file);
+          image.decoding = 'async';
+          if (image.decode) { image.src = newUrl; await image.decode(); }
+          else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; image.src = newUrl; });
           if (generation !== state.sourceGeneration) { safeRevoke(newUrl); return; }
         } catch (error) {
-          safeRevoke(newUrl); if (state.referenceFile) showScreen('ready'); else showScreen('empty'); showFileError('decodeFailed'); return;
+          safeRevoke(newUrl); restore('decodeFailed'); return;
         }
-        safeRevoke(state.referenceUrl); clearOutline();
+        clearCapture(); safeRevoke(state.referenceUrl); clearOutline();
         state.referenceFile = file; state.referenceUrl = newUrl; state.referenceImage = image;
         resetOverlay(true);
         referencePreview.src = newUrl; referencePreview.alt = file.name || '';
         ghostOverlay.src = newUrl; ghostOverlay.alt = '';
-        if (state.overlayMode === 'outline') await buildOutlineOverlay();
         $('#referenceName').textContent = file.name || 'photo'; $('#referenceName').title = file.name || 'photo';
         $('#stageReferenceName').textContent = file.name || 'photo';
         $('#referenceMeta').textContent = `${image.naturalWidth} × ${image.naturalHeight} · ${formatBytes(file.size)}`;
         outputFilename.value = defaultFilenameBase();
+        if (state.overlayMode === 'outline') {
+          try { await buildOutlineOverlay(); } catch { if (generation === state.sourceGeneration) state.overlayMode = 'ghost'; }
+          if (generation !== state.sourceGeneration) return;
+        }
+        $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
+        $('#retakeButton').disabled = false;
         clearCameraError(); showScreen('ready');
       }
 
@@ -1887,47 +1917,67 @@ SOFTWARE.</pre>
         $('#timerButton').disabled = !cameraReady;
         switchCameraButton.disabled = !cameraReady || state.cameraCount === 1;
       }
-      async function attachStream(stream) {
+      async function attachStream(stream, generation) {
+        if (generation !== state.cameraGeneration) { stream.getTracks().forEach(track => track.stop()); return false; }
         state.stream = stream; cameraVideo.srcObject = stream;
         await cameraVideo.play();
-        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) await new Promise(resolve => cameraVideo.addEventListener('loadedmetadata', resolve, { once: true }));
+        if (generation !== state.cameraGeneration) return false;
+        if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+          await new Promise((resolve, reject) => {
+            const finish = (error) => { clearTimeout(timeout); cameraVideo.removeEventListener('loadedmetadata', ready); error ? reject(error) : resolve(); };
+            const ready = () => finish();
+            const timeout = setTimeout(() => finish(new Error('Camera metadata unavailable.')), 8000);
+            cameraVideo.addEventListener('loadedmetadata', ready, { once: true });
+            if (cameraVideo.videoWidth && cameraVideo.videoHeight) ready();
+          });
+        }
+        if (generation !== state.cameraGeneration) return false;
         const ratio = cameraVideo.videoWidth && cameraVideo.videoHeight ? cameraVideo.videoWidth / cameraVideo.videoHeight : 4 / 3;
         cameraStage.style.setProperty('--stage-ratio', String(ratio));
         try {
           const devices = await navigator.mediaDevices.enumerateDevices();
+          if (generation !== state.cameraGeneration) return false;
           state.cameraCount = devices.filter(device => device.kind === 'videoinput').length;
-        } catch { state.cameraCount = 0; }
+        } catch { if (generation !== state.cameraGeneration) return false; state.cameraCount = 0; }
         switchCameraButton.title = state.cameraCount === 1 ? translate('cameraOnlyOne') : '';
-        requestScreenWakeLock();
+        requestScreenWakeLock(); return true;
       }
       async function startCamera() {
-        if (!state.referenceFile) return;
-        clearCameraError();
+        if (!state.referenceFile || state.phase !== 'ready') return;
+        clearCameraError(); stopCameraStream();
+        const generation = state.cameraGeneration;
         state.phase = 'starting-camera'; $('#startCameraButton').disabled = true; $('#startCameraButton span').textContent = translate('startingCamera');
         try {
-          stopCameraStream();
-          const stream = await requestCameraStream();
-          await attachStream(stream);
+          if (!await attachStream(await requestCameraStream(), generation) || generation !== state.cameraGeneration) return;
           showScreen('camera'); setManualAdjust(false); renderOverlayMode(); syncCaptureControls();
         } catch (error) {
-          stopCameraStream(); showScreen('ready'); showCameraError(error?.code === 'INSECURE_CONTEXT' ? 'cameraSecure' : cameraErrorKey(error), error);
+          if (generation !== state.cameraGeneration) return;
+          stopCameraStream(); showScreen(state.capturedBlob ? 'result' : 'ready'); showCameraError(error?.code === 'INSECURE_CONTEXT' ? 'cameraSecure' : cameraErrorKey(error), error);
         } finally {
-          $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
+          if (state.phase !== 'starting-camera' && state.phase !== 'loading-reference') {
+            $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
+          }
         }
       }
       async function switchCamera() {
-        if (!state.stream || shutterButton.disabled) return;
+        if (state.phase !== 'camera' || !state.stream || shutterButton.disabled) return;
         const previousFacing = state.facing; const nextFacing = previousFacing === 'environment' ? 'user' : 'environment';
-        shutterButton.disabled = true; switchCameraButton.disabled = true;
-        stopCameraStream(); state.facing = nextFacing;
+        stopCameraStream(); let generation = state.cameraGeneration; state.facing = nextFacing;
         try {
-          await attachStream(await requestCameraStream()); renderOverlayMode(); startGuideLoop();
+          if (!await attachStream(await requestCameraStream(), generation) || generation !== state.cameraGeneration) return;
+          renderOverlayMode(); startGuideLoop();
         } catch (error) {
-          state.facing = previousFacing;
-          try { await attachStream(await requestCameraStream()); renderOverlayMode(); startGuideLoop(); } catch { showCameraError(cameraErrorKey(error), error); showScreen('ready'); }
-          AppToast.show({ message: translate('cameraSwitchFailed') });
+          if (generation !== state.cameraGeneration) return;
+          stopCameraStream(); generation = state.cameraGeneration; state.facing = previousFacing;
+          try {
+            if (!await attachStream(await requestCameraStream(), generation) || generation !== state.cameraGeneration) return;
+            renderOverlayMode(); startGuideLoop(); AppToast.show({ message: translate('cameraSwitchFailed') });
+          } catch (fallbackError) {
+            if (generation !== state.cameraGeneration) return;
+            stopCameraStream(); showScreen(state.capturedBlob ? 'result' : 'ready'); showCameraError(cameraErrorKey(fallbackError), fallbackError);
+          }
         } finally {
-          if (state.phase === 'camera') syncCaptureControls();
+          if (generation === state.cameraGeneration && state.phase === 'camera') syncCaptureControls();
         }
       }
 
@@ -1950,8 +2000,9 @@ SOFTWARE.</pre>
       }
       function canvasToBlob(canvas, type = 'image/jpeg', quality = .92) { return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Canvas encoding failed.')), type, quality)); }
       async function capturePhoto() {
-        if (!state.stream || !cameraVideo.videoWidth || shutterButton.disabled) return;
-        shutterButton.disabled = true; switchCameraButton.disabled = true; state.phase = 'capturing';
+        if (state.phase !== 'camera' || !state.stream || !cameraVideo.videoWidth || shutterButton.disabled) return;
+        const generation = state.cameraGeneration;
+        shutterButton.disabled = true; switchCameraButton.disabled = true; $('#timerButton').disabled = true; state.phase = 'capturing';
         try {
           const stageRatio = cameraStage.clientWidth / cameraStage.clientHeight;
           const crop = visibleVideoCrop(cameraVideo, stageRatio);
@@ -1959,9 +2010,9 @@ SOFTWARE.</pre>
           const outputWidth = Math.max(1, Math.round(crop.sw * downscale)); const outputHeight = Math.max(1, Math.round(crop.sh * downscale));
           const captureCanvas = $('#captureCanvas'); captureCanvas.width = outputWidth; captureCanvas.height = outputHeight;
           const ctx = captureCanvas.getContext('2d'); ctx.drawImage(cameraVideo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, outputWidth, outputHeight);
-          const capturedBlob = await canvasToBlob(captureCanvas);
           const beforeCanvas = $('#beforeCanvas'); beforeCanvas.width = outputWidth; beforeCanvas.height = outputHeight; drawAlignedReference(beforeCanvas);
-          const alignedBeforeBlob = await canvasToBlob(beforeCanvas);
+          const [capturedBlob, alignedBeforeBlob] = await Promise.all([canvasToBlob(captureCanvas), canvasToBlob(beforeCanvas)]);
+          if (generation !== state.cameraGeneration || state.phase !== 'capturing') return;
           clearCapture();
           state.capturedBlob = capturedBlob; state.capturedUrl = URL.createObjectURL(capturedBlob);
           state.alignedBeforeBlob = alignedBeforeBlob; state.alignedBeforeUrl = URL.createObjectURL(alignedBeforeBlob);
@@ -1971,6 +2022,7 @@ SOFTWARE.</pre>
           cameraStage.classList.remove('is-flashing'); void cameraStage.offsetWidth; cameraStage.classList.add('is-flashing'); captureFeedback();
           stopCameraStream(); showScreen('result');
         } catch (error) {
+          if (generation !== state.cameraGeneration || state.phase !== 'capturing') return;
           console.error(error); state.phase = 'camera'; AppToast.show({ message: translate('captureFailed') });
           syncCaptureControls();
         }
@@ -2148,8 +2200,8 @@ SOFTWARE.</pre>
         }
       }
       function openHtmlExportDialog() { if (state.capturedBlob && state.alignedBeforeBlob) exportHtmlDialog.showModal(); }
-      function openRetakeDialog() { if (state.capturedBlob) $('#retakeDialog').showModal(); }
-      async function retake() { $('#retakeDialog').close(); shutterButton.disabled = false; $('#timerButton').disabled = false; showScreen('ready'); await startCamera(); }
+      function openRetakeDialog() { if (state.phase === 'result' && state.capturedBlob) $('#retakeDialog').showModal(); }
+      async function retake() { $('#retakeDialog').close(); if (state.phase !== 'result') return; shutterButton.disabled = false; $('#timerButton').disabled = false; showScreen('ready'); await startCamera(); }
       function chooseNewReference() { fileInput.value = ''; fileInput.click(); }
 
       // Pointer gestures use percentage translation so the alignment survives moderate stage resizing.
@@ -2260,7 +2312,14 @@ SOFTWARE.</pre>
         if (document.hidden) { stopGuideLoop(false); releaseScreenWakeLock(); }
         else if (state.phase === 'camera' && state.stream) { if (state.guideEnabled && !state.manualAdjust) startGuideLoop(); requestScreenWakeLock(); syncCaptureControls(); }
       });
-      window.addEventListener('pagehide', stopCameraStream);
+      window.addEventListener('pagehide', () => { stopCameraStream(); clearResultBlinkTimer(); });
+      window.addEventListener('pageshow', event => {
+        if (!event.persisted) return;
+        if (['camera', 'capturing', 'starting-camera'].includes(state.phase)) {
+          $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
+          showScreen(state.capturedBlob ? 'result' : 'ready');
+        } else if (state.phase === 'result' && state.resultCompareMode === 'blink') setResultCompareMode('blink');
+      });
       window.addEventListener('beforeunload', () => { stopCameraStream(); safeRevoke(state.referenceUrl); clearOutline(); clearCapture(); state.guideWorker?.terminate(); if (state.guideWorkerUrl) URL.revokeObjectURL(state.guideWorkerUrl); blobUrls.forEach(url => URL.revokeObjectURL(url)); });
 
       state.language = detectLanguage();  $('#footerVersion').textContent = `v${APP_CONFIG.version}`; $('#buildVersion').textContent = APP_CONFIG.version; const buildDate = new Date(BUILD_MANIFEST.generatedAtUtc || ''); $('#builtAt').textContent = Number.isFinite(buildDate.getTime()) ? buildDate.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '—'; applyLanguage(); resetOverlay(true); setManualAdjust(false); renderOverlayMode(); showScreen('empty');
