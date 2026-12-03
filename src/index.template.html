@@ -157,8 +157,6 @@
     .button.quiet { border-color: transparent; background: transparent; color: var(--muted); }
     .button.quiet:hover { background: var(--surface-muted); color: var(--text); }
     .button:disabled { opacity: .48; cursor: default; transform: none; }
-    .privacy-line { display: flex; align-items: flex-start; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 12px; }
-    .privacy-line svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 1px; color: var(--accent); }
     .ready-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); gap: 18px; }
     .preview-card { overflow: hidden; min-width: 0; }
     .reference-preview-wrap { position: relative; min-height: 320px; background: #20211f; display: grid; place-items: center; overflow: hidden; border-radius: 17px 17px 0 0; }
@@ -327,15 +325,6 @@
     .app-toast.is-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
     .app-toast-message { min-width: 0; flex: 1; font-size: 12px; }
     .app-toast-action { border: 0; background: transparent; color: #bde5d8; font: inherit; font-weight: 800; cursor: pointer; }
-    .mobile-flow-bar { display: none; }
-    .mobile-flow-group { display: none; }
-    .mobile-flow-action {
-      min-width: 0; min-height: 54px; padding: 7px 10px; border: 0; border-radius: 13px; background: transparent; color: var(--muted);
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: 11px; font-weight: 780; cursor: pointer;
-    }
-    .mobile-flow-action svg { width: 20px; height: 20px; flex: 0 0 auto; }
-    .mobile-flow-action.primary { background: var(--accent); color: #fff; }
-    .mobile-flow-action.secondary { background: var(--surface-muted); color: var(--text); }
     footer { width: min(1180px, 100%); margin: 0 auto; padding: 0 clamp(14px, 2.8vw, 30px) 32px; color: var(--muted); font-size: 12px; }
     @media (max-width: 760px) {
       .main { padding-top: 14px; }
@@ -365,18 +354,6 @@
       .start-flow-item strong { font-size: 10px; }
 
 
-      body.has-mobile-flow-bar { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
-      .mobile-flow-bar:not([hidden]) {
-        position: fixed; z-index: 82; left: 0; right: 0; bottom: 0; display: block;
-        padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
-        border-top: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
-        background: rgba(255,255,255,.94); backdrop-filter: blur(18px) saturate(1.35); box-shadow: 0 -8px 24px rgba(20,22,20,.06);
-      }
-      .mobile-flow-group:not([hidden]) { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr); gap: 7px; }
-      .mobile-flow-group[data-mobile-phase="empty"] { grid-template-columns: 1fr; }
-      .mobile-flow-action { min-height: 54px; }
-      body.camera-mode .mobile-flow-bar { display: none !important; }
-      body.has-mobile-flow-bar .app-toast { bottom: calc(90px + env(safe-area-inset-bottom)); }
       .ready-grid { gap: 10px; }
       .reference-preview-wrap { min-height: 280px; }
       .preview-caption { padding: 11px 12px; }
@@ -443,7 +420,6 @@
     .countdown-number { width: 108px; height: 108px; display: grid; place-items: center; border-radius: 50%; background: rgba(18,20,18,.7); color: #fff; font-size: 52px; font-weight: 800; line-height: 1; box-shadow: 0 5px 24px rgba(0,0,0,.25); backdrop-filter: blur(8px); }
     .countdown-cancel { position: absolute; z-index: 10; left: 50%; bottom: 68px; transform: translateX(-50%); min-height: 40px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(18,20,18,.72); color: #fff; font-weight: 750; cursor: pointer; }
     .export-actions { display: grid; gap: 9px; }
-    .export-divider { height: 1px; background: var(--line); margin: 2px 0; }
     .comment-field { display: grid; gap: 6px; }
     .comment-field textarea { width: 100%; min-height: 74px; max-height: 150px; resize: vertical; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
     .html-export-note { margin: 0; color: var(--muted); font-size: 11px; }
@@ -805,7 +781,6 @@
     .ready-grid .ready-actions { min-width: 0; border: 0; box-shadow: none; padding: 24px clamp(16px, 3vw, 32px); gap: 12px; background: transparent; }
     .ready-actions h3 { font-size: 23px; line-height: 1.3; }
     .ready-actions .button.primary { min-height: 52px; margin-top: 4px; }
-    .ready-actions .privacy-line { margin: 0; font-size: 12px; }
     .ready-actions #changeReferenceButton { align-self: center; min-height: 44px; }
     @media (max-width: 760px) {
       .start-flow-item { gap: 5px; padding: 8px 3px 10px; }
@@ -861,6 +836,35 @@
     .footer-link:hover { text-decoration:underline; }
     .footer-link:focus-visible { outline:3px solid var(--focus);outline-offset:3px; }
     .footer-link svg { width:15px;height:15px; }
+
+    /* Each export has its own settings and action; no duplicated fixed result toolbar. */
+    .result-actions { gap: 12px; min-width: 0; }
+    .result-actions h3 { font-size: 19px; line-height: 1.35; }
+    .result-actions .export-actions { display: grid; gap: 0; }
+    .result-actions .save-main { min-height: 48px; border-radius: 10px; font-size: 14px; }
+    .export-option { min-width: 0; display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .export-option-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; font-weight: 700; }
+    .export-option-title svg { width: 18px; height: 18px; flex: 0 0 auto; color: var(--accent); }
+    .export-option-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; min-width: 0; }
+    .export-option-controls .export-field, .export-option-controls .comment-field { min-width: 0; }
+    .export-option-controls .button.export-save { width: auto; min-width: 76px; min-height: 44px; padding: 8px 12px; border-radius: 9px; border-color: color-mix(in srgb, var(--accent) 25%, var(--line)); background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 650; white-space: nowrap; }
+    .export-option-controls .button.export-save:hover { background: color-mix(in srgb, var(--accent-soft) 82%, var(--accent)); border-color: var(--accent); }
+    .export-option-controls .export-save svg { width: 16px; height: 16px; }
+    .export-option-controls .comparison-layout { font-size: 14px; border-radius: 9px; }
+    .export-option-controls .comment-field textarea { font: inherit; font-size: 14px; min-height: 64px; border-radius: 9px; }
+    .result-secondary-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px; align-items: stretch; }
+    .result-secondary-actions .button { min-width: 0; min-height: 44px; padding: 8px 5px; font-size: 12px; font-weight: 650; line-height: 1.35; }
+    .result-secondary-actions .button svg { width: 17px; height: 17px; }
+    .result-secondary-actions #retakeButton { background: var(--surface-muted); border-color: transparent; }
+    .result-secondary-actions #retakeButton:hover { background: var(--surface-hover); }
+    @media (max-width: 600px) {
+      .result-actions { padding: 14px; gap: 10px; }
+      .export-option { padding: 12px 0; }
+      .result-actions .save-main { min-height: 48px; }
+      .export-option-controls .comparison-layout, .export-option-controls .comment-field textarea, .filename-input { font-size: 16px; }
+      .result-secondary-actions .button { font-size: 13px; }
+    }
+
   </style>
 </head>
 <body>
@@ -944,10 +948,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z"/><path d="m5 16 4-4 3 3 2-2 5 4"/></svg>
           <span data-i18n="changeReference">別の写真を選ぶ</span>
         </button>
-        <div class="privacy-line">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V8a4 4 0 0 1 8 0v2"/><rect x="5" y="10" width="14" height="10" rx="2"/></svg>
-          <span data-i18n="permissionNote">撮影を開始するとカメラの使用許可を求めます。映像は端末内で処理します。</span>
-        </div>
       </aside>
     </section>
 
@@ -1117,33 +1117,38 @@
           <span class="sr-only" id="outputFilenameHint" data-i18n="outputFilenameHint">拡張子は自動で .jpg が付きます</span>
         </label>
         <div class="export-actions">
-          <button class="button primary" id="savePhotoButton" type="button">
+          <button class="button primary save-main" id="savePhotoButton" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg>
             <span data-i18n="savePhoto">撮影した写真を保存</span>
           </button>
-          <label class="export-field" for="comparisonLayout">
+          <section class="export-option" aria-labelledby="comparisonJpegTitle">
+            <div class="export-option-title" id="comparisonJpegTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6 15l2-2 2 2m4 0 2-2 2 2"/></svg><span data-i18n="comparisonJpegTitle">比較画像（JPEG）</span></div>
+            <div class="export-option-controls">
+              <label class="export-field" for="comparisonLayout">
             <span class="export-label" data-i18n="comparisonLayout">比較JPEGの配置</span>
             <select class="comparison-layout" id="comparisonLayout">
               <option value="side-by-side" data-i18n="comparisonLayoutSideBySide">左右</option>
               <option value="stacked" data-i18n="comparisonLayoutStacked">上下（上がBefore、下がAfter）</option>
             </select>
           </label>
-          <button class="button" id="saveCompareImageButton" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6 15l2-2 2 2m4 0 2-2 2 2"/></svg>
-            <span data-i18n="saveCompareImage">比較画像を保存</span>
-          </button>
-          <button class="button" id="saveCompareHtmlButton" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h5M8 13l2-2m-2 2 2 2m6-4-2 2 2 2"/></svg>
-            <span data-i18n="saveCompareHtml">比較HTMLを保存</span>
-          </button>
+              <button class="button export-save" id="saveCompareImageButton" type="button" data-i18n-aria-label="saveCompareImage" aria-label="比較画像を保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg><span data-i18n="saveAction">保存</span></button>
+            </div>
+          </section>
+          <section class="export-option" aria-labelledby="comparisonHtmlTitle">
+            <div class="export-option-title" id="comparisonHtmlTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v5h5M8 13l2-2m-2 2 2 2m6-4-2 2 2 2"/></svg><span data-i18n="comparisonHtmlTitle">比較HTML</span></div>
+            <div class="export-option-controls">
+              <label class="comment-field" for="comparisonComment"><span class="export-label" data-i18n="comparisonComment">コメント（任意）</span><textarea id="comparisonComment" maxlength="500" data-i18n-placeholder="comparisonCommentPlaceholder" placeholder="例：リフォーム後 2026年9月"></textarea></label>
+              <button class="button export-save" id="saveCompareHtmlButton" type="button" data-i18n-aria-label="saveCompareHtml" aria-label="比較HTMLを保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg><span data-i18n="saveAction">保存</span></button>
+            </div>
+          </section>
         </div>
-        <div class="export-divider"></div>
-        <label class="comment-field" for="comparisonComment"><span class="export-label" data-i18n="comparisonComment">比較HTMLのコメント（任意）</span><textarea id="comparisonComment" maxlength="500" data-i18n-placeholder="comparisonCommentPlaceholder" placeholder="例：リフォーム後 2026年9月"></textarea></label>
-        <button class="button" id="retakeButton" type="button">
+        <div class="result-secondary-actions">
+          <button class="button" id="retakeButton" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.2-2h7.6L17 8h3v10H4z"/><path d="M8 14a4 4 0 0 0 7 2M16 12a4 4 0 0 0-7-2"/></svg>
           <span data-i18n="retake">撮り直す</span>
         </button>
-        <button class="button quiet" id="newReferenceFromResultButton" type="button" data-i18n="newReference">別の元写真にする</button>
+          <button class="button quiet" id="newReferenceFromResultButton" type="button" data-i18n="newReference">別の元写真にする</button>
+        </div>
       </aside>
     </section>
 
@@ -1157,19 +1162,6 @@
   </main>
 
   <footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.1.4</span><span aria-hidden="true">·</span><span>MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-photo-re-enactor" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
-
-  <nav class="mobile-flow-bar" id="mobileFlowBar" hidden aria-label="主な操作" data-i18n-aria-label="mobileActions">
-    <div class="mobile-flow-group" data-mobile-phase="result" hidden>
-      <button class="mobile-flow-action secondary" id="mobileRetakeButton" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.2-2h7.6L17 8h3v10H4z"/><path d="M8 14a4 4 0 0 0 7 2M16 12a4 4 0 0 0-7-2"/></svg>
-        <span data-i18n="retake">撮り直す</span>
-      </button>
-      <button class="mobile-flow-action primary" id="mobileSavePhotoButton" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4"/><path d="M5 19h14"/></svg>
-        <span data-i18n="savePhoto">撮影した写真を保存</span>
-      </button>
-    </div>
-  </nav>
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite" aria-atomic="true">
     <span class="app-toast-message" id="appToastMessage"></span>
@@ -1329,12 +1321,12 @@ SOFTWARE.</pre>
       const translations = {
         ja: {
           brandMeta: '写真を重ねて構図を合わせる · 完全ローカル処理', introBody: '昔の写真やBefore写真をカメラ映像へ重ねて、できるだけ同じ構図で撮影できます。', localBadge: '完全ローカル処理',
-          chooseBody: '写真をここにドロップするか、選択してください。', chooseButton: '元写真を選ぶ', fileFallback: 'ファイルから選択', formats: 'JPEG / PNG / WebP · 最大50 MB', startFlowLabel: '撮影の流れ', startFlow1Title: '元写真', startFlow2Title: '撮影', startFlow3Title: '比較・保存', mobileActions: '主な操作',
-          readyTitle: 'この写真を重ねて撮影', readyBody: 'カメラ映像に元写真を重ねて構図を合わせます。', startCamera: '撮影を開始', startingCamera: 'カメラを準備中…', changeReference: '別の写真を選ぶ', permissionNote: '撮影を開始するとカメラの使用許可を求めます。映像は端末内で処理します。', details: '詳細',
+          chooseBody: '写真をここにドロップするか、選択してください。', chooseButton: '元写真を選ぶ', fileFallback: 'ファイルから選択', formats: 'JPEG / PNG / WebP · 最大50 MB', startFlowLabel: '撮影の流れ', startFlow1Title: '元写真', startFlow2Title: '撮影', startFlow3Title: '比較・保存',
+          readyTitle: 'この写真を重ねて撮影', readyBody: 'カメラ映像に元写真を重ねて構図を合わせます。', startCamera: '撮影を開始', startingCamera: 'カメラを準備中…', changeReference: '別の写真を選ぶ', details: '詳細',
           backToReference: '元写真へ戻る', cameraHint: 'ガイドに合わせてカメラを動かします', gestureHint: '必要なら元写真も手動調整できます', manualAdjust: '元写真を手動調整', manualAdjustHint: '必要なときだけONにしてドラッグ・ピンチします', manualAdjustActive: '元写真を調整中', manualAdjustActiveSub: '調整後にOFFにすると構図ガイドを再開します', adjustOverlay: '重ね方を調整', overlayMode: '表示モード', overlayModeGhostHint: '元写真を半透明で重ねます', overlayModeOutlineHint: '元写真の主な輪郭だけを表示します', overlayModeBlinkHint: '元写真とライブ映像をゆっくり交互に表示します', overlayModeBlinkReducedHint: '動きを減らす設定が有効なため、点滅を停止しています', overlayModeSplitHint: '元写真とライブ映像を境界で見比べます', splitPosition: '境界位置', opacity: '透明度', scale: '元写真の大きさ', rotation: '元写真の傾き', resetOverlay: '位置をリセット', switchCamera: 'カメラ切替', takePhoto: '撮影',
           guideToggle: '構図ガイド', guideToggleHint: '元写真とのずれを目安として案内します', guideCaution: '一致度は構図の近さの目安です', guidePreparing: '構図を確認しています…', guidePreparingShort: '構図を確認中…', guideOff: '構図ガイドはOFFです', guideUnavailable: '自動で構図を確認できません', guideUnavailableSub: '重ね表示を使って手動で合わせられます', guideClose: 'ほぼ同じ構図です', guideLeft: 'カメラを少し左へ', guideRight: 'カメラを少し右へ', guideUp: 'カメラを少し上へ', guideDown: 'カメラを少し下へ', guideCloser: '少し近づいてください', guideFarther: '少し離れてください', guideTiltLeft: 'カメラを左へ傾けてください', guideTiltRight: 'カメラを右へ傾けてください', guideScore: '構図の一致 {score}%',
           timerLabel: '撮影タイマー', timerOff: 'タイマー OFF', timerSeconds: '{seconds}秒', cancelTimer: 'タイマーをキャンセル', timerCancelled: 'タイマーをキャンセルしました',
-          resultDisplayMode: '比較表示', retakeConfirmTitle: '撮り直しますか？', retakeConfirmBody: '撮影画面へ戻ります。現在の結果は次の撮影が完了するまで保持します。', downloadBefore: '元写真を保存', downloadAfter: '撮影した写真を保存', resultTitle: '撮影できました', resultBody: '画像上の境界を動かして元写真と撮影した写真を比較できます。', compareSlider: 'Before / After比較', compareDragHint: '画像上のハンドルを左右に動かして比較できます。', saveTitle: '撮影結果を保存', saveBody: '写真は自動保存されません。必要な形式だけ端末へ保存してください。', outputFilename: '出力ファイル名', outputFilenameHint: '拡張子は保存形式に応じて自動で付きます', savePhoto: '撮影した写真を保存', saveCompareImage: '比較画像を保存', comparisonLayout: '比較JPEGの配置', comparisonLayoutSideBySide: '左右', comparisonLayoutStacked: '上下（上がBefore、下がAfter）', saveCompareHtml: '比較HTMLを保存', comparisonComment: '比較HTMLのコメント（任意）', comparisonCommentPlaceholder: '例：リフォーム後 2026年9月', retake: '撮り直す', newReference: '別の元写真にする', comparisonSaved: '比較画像を保存しました', htmlSaved: '比較HTMLを保存しました',
+          resultDisplayMode: '比較表示', retakeConfirmTitle: '撮り直しますか？', retakeConfirmBody: '撮影画面へ戻ります。現在の結果は次の撮影が完了するまで保持します。', downloadBefore: '元写真を保存', downloadAfter: '撮影した写真を保存', resultTitle: '撮影できました', resultBody: '画像上の境界を動かして元写真と撮影した写真を比較できます。', compareSlider: 'Before / After比較', compareDragHint: '画像上のハンドルを左右に動かして比較できます。', saveTitle: '撮影結果を保存', saveBody: '写真は自動保存されません。必要な形式だけ端末へ保存してください。', outputFilename: '出力ファイル名', outputFilenameHint: '拡張子は保存形式に応じて自動で付きます', savePhoto: '撮影した写真を保存', saveCompareImage: '比較画像を保存', comparisonLayout: '比較JPEGの配置', comparisonLayoutSideBySide: '左右', comparisonLayoutStacked: '上下（上がBefore、下がAfter）', saveCompareHtml: '比較HTMLを保存', comparisonJpegTitle: '比較画像（JPEG）', comparisonHtmlTitle: '比較HTML', saveAction: '保存', comparisonComment: 'コメント（任意）', comparisonCommentPlaceholder: '例：リフォーム後 2026年9月', retake: '撮り直す', newReference: '別の元写真にする', comparisonSaved: '比較画像を保存しました', htmlSaved: '比較HTMLを保存しました',
           exportHtmlTitle: '比較HTMLを保存しますか？', exportHtmlPrivacy: '比較HTMLには元写真と撮影した写真の両方を埋め込みます。このHTMLを誰かへ送ると、写真も相手へ渡ります。', exportHtmlOffline: 'HTMLは外部通信なしで単体表示できます。', cancel: 'キャンセル',
           buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時', licenseTextTitle: 'ライセンス全文',
           helpTitle: '使い方と注意事項', close: '閉じる', helpBasicsTitle: '基本操作', helpStep1: '同じ構図で撮り直したい元写真を選びます。この時点ではカメラを起動しません。', helpStep2: '元写真を確認して「撮影を開始」を押します。Ghost / Outline / Blink / Splitから見やすい重ね方を選べます。', helpStep3: '構図ガイドが使える場面では、左右・上下・距離・傾きのうち現在もっとも大きいずれを1つ案内します。ガイドをOFFにして手動だけでも撮影できます。', helpStep4: '必要ならタイマーを使って撮影します。撮影後は写真・比較JPEG・比較HTMLを保存できます。比較JPEGの配置は左右または上下（上がBefore、下がAfter）から選べます。', helpExportSnapshot: '比較保存は操作時点の写真と設定を使います。保存中に別の元写真や新しい撮影結果へ変わると中止します。配置は再読み込みで左右に戻ります。', helpPrivacyTitle: 'プライバシー', helpPrivacyBody: '元写真、カメラ映像、撮影画像はブラウザ内だけで処理します。このアプリから外部サーバーへ送信せず、写真をブラウザ内へ自動保存もしません。', helpNotesTitle: '注意事項', helpNoteCamera: 'カメラはブラウザのセキュリティ制約により、HTTPSまたはlocalhostでの利用が基本です。単一HTMLを直接開いた場合はカメラを利用できないことがあります。', helpNoteManual: '自動ガイドは画像の特徴が少ない場面、暗所、ぼけ、大きく変化した場面などでは利用できないことがあります。その場合も重ね表示で手動撮影できます。', helpNoteSave: '構図の一致は写真品質の評価ではなく、元写真との構図の近さの目安です。撮影をブロックする条件には使いません。',  helpOffline: '実行時の外部通信はありません。写真とカメラ映像は完全ローカル処理です。',
@@ -1342,12 +1334,12 @@ SOFTWARE.</pre>
         },
         en: {
           brandMeta: 'Reference overlay · Fully local processing', introBody: 'Overlay an old or Before photo on the live camera and line up the scene before taking a new photo.', localBadge: 'Fully local processing',
-          chooseBody: 'Drop a photo here or choose one from your device.', chooseButton: 'Choose reference photo', fileFallback: 'Choose from files', formats: 'JPEG / PNG / WebP · up to 50 MB', startFlowLabel: 'Capture flow', startFlow1Title: 'Reference', startFlow2Title: 'Shoot', startFlow3Title: 'Compare & save', mobileActions: 'Main actions',
-          readyTitle: 'Shoot with this photo', readyBody: 'Line up the scene with this photo over the live camera view.', startCamera: 'Start shooting', startingCamera: 'Starting camera…', changeReference: 'Choose another photo', permissionNote: 'Camera access is requested when you start shooting. Video stays on your device.', details: 'Details',
+          chooseBody: 'Drop a photo here or choose one from your device.', chooseButton: 'Choose reference photo', fileFallback: 'Choose from files', formats: 'JPEG / PNG / WebP · up to 50 MB', startFlowLabel: 'Capture flow', startFlow1Title: 'Reference', startFlow2Title: 'Shoot', startFlow3Title: 'Compare & save',
+          readyTitle: 'Shoot with this photo', readyBody: 'Line up the scene with this photo over the live camera view.', startCamera: 'Start shooting', startingCamera: 'Starting camera…', changeReference: 'Choose another photo', details: 'Details',
           backToReference: 'Back to reference', cameraHint: 'Move the camera to follow the composition guide', gestureHint: 'You can manually adjust the reference if needed', manualAdjust: 'Adjust reference manually', manualAdjustHint: 'Turn this on only when you need to drag or pinch the reference', manualAdjustActive: 'Adjusting reference', manualAdjustActiveSub: 'Turn this off to resume composition guidance', adjustOverlay: 'Adjust overlay', overlayMode: 'Overlay mode', overlayModeGhostHint: 'Shows the reference as a transparent overlay', overlayModeOutlineHint: 'Shows the main reference edges only', overlayModeBlinkHint: 'Slowly alternates the reference and live view', overlayModeBlinkReducedHint: 'Blink is paused because reduced-motion is enabled', overlayModeSplitHint: 'Compares the reference and live view across a movable boundary', splitPosition: 'Split position', opacity: 'Opacity', scale: 'Reference size', rotation: 'Reference tilt', resetOverlay: 'Reset position', switchCamera: 'Switch camera', takePhoto: 'Take photo',
           guideToggle: 'Composition guide', guideToggleHint: 'Uses the reference to suggest the largest current offset', guideCaution: 'The match score is only a composition estimate', guidePreparing: 'Checking composition…', guidePreparingShort: 'Checking…', guideOff: 'Composition guide is off', guideUnavailable: 'Automatic composition check is unavailable', guideUnavailableSub: 'You can still line up the scene with the overlay', guideClose: 'Composition looks very close', guideLeft: 'Move the camera a little to the left', guideRight: 'Move the camera a little to the right', guideUp: 'Move the camera a little up', guideDown: 'Move the camera a little down', guideCloser: 'Move a little closer', guideFarther: 'Move a little farther away', guideTiltLeft: 'Tilt the camera a little to the left', guideTiltRight: 'Tilt the camera a little to the right', guideScore: 'Composition match {score}%',
           timerLabel: 'Capture timer', timerOff: 'Timer OFF', timerSeconds: '{seconds}s', cancelTimer: 'Cancel timer', timerCancelled: 'Timer cancelled',
-          resultDisplayMode: 'Comparison view', retakeConfirmTitle: 'Retake this photo?', retakeConfirmBody: 'Return to the camera. The current result is kept until a new capture finishes.', downloadBefore: 'Download Before', downloadAfter: 'Download After', resultTitle: 'Photo captured', resultBody: 'Drag the divider on the image to compare the reference with the captured photo.', compareSlider: 'Before / After comparison', compareDragHint: 'Drag the handle on the image left or right to compare.', saveTitle: 'Save capture results', saveBody: 'Nothing is saved automatically. Save only the formats you want to keep.', outputFilename: 'Output filename', outputFilenameHint: 'The extension is added automatically for each format', savePhoto: 'Save captured photo', saveCompareImage: 'Save comparison image', comparisonLayout: 'Comparison JPEG layout', comparisonLayoutSideBySide: 'Side by side', comparisonLayoutStacked: 'Stacked (Before above After)', saveCompareHtml: 'Save comparison HTML', comparisonComment: 'Comparison HTML comment (optional)', comparisonCommentPlaceholder: 'e.g. After renovation · Sep 2026', retake: 'Retake', newReference: 'Use another reference', comparisonSaved: 'Comparison image saved', htmlSaved: 'Comparison HTML saved',
+          resultDisplayMode: 'Comparison view', retakeConfirmTitle: 'Retake this photo?', retakeConfirmBody: 'Return to the camera. The current result is kept until a new capture finishes.', downloadBefore: 'Download Before', downloadAfter: 'Download After', resultTitle: 'Photo captured', resultBody: 'Drag the divider on the image to compare the reference with the captured photo.', compareSlider: 'Before / After comparison', compareDragHint: 'Drag the handle on the image left or right to compare.', saveTitle: 'Save capture results', saveBody: 'Nothing is saved automatically. Save only the formats you want to keep.', outputFilename: 'Output filename', outputFilenameHint: 'The extension is added automatically for each format', savePhoto: 'Save captured photo', saveCompareImage: 'Save comparison image', comparisonLayout: 'Comparison JPEG layout', comparisonLayoutSideBySide: 'Side by side', comparisonLayoutStacked: 'Stacked (Before above After)', saveCompareHtml: 'Save comparison HTML', comparisonJpegTitle: 'Comparison image (JPEG)', comparisonHtmlTitle: 'Comparison HTML', saveAction: 'Save', comparisonComment: 'Comment (optional)', comparisonCommentPlaceholder: 'e.g. After renovation · Sep 2026', retake: 'Retake', newReference: 'Use another reference', comparisonSaved: 'Comparison image saved', htmlSaved: 'Comparison HTML saved',
           exportHtmlTitle: 'Save comparison HTML?', exportHtmlPrivacy: 'The comparison HTML embeds both the reference and captured photo. Sharing the HTML also shares those photos.', exportHtmlOffline: 'The HTML opens by itself without external network access.', cancel: 'Cancel',
           buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at', licenseTextTitle: 'Full license text',
           helpTitle: 'How to use & notes', close: 'Close', helpBasicsTitle: 'Basics', helpStep1: 'Choose the reference photo you want to recreate. The camera does not start yet.', helpStep2: 'Review the reference and press Start shooting. Choose Ghost, Outline, Blink, or Split depending on which view is easiest to line up.', helpStep3: 'When automatic guidance is available, it shows the single largest offset among left/right, up/down, distance, and tilt. You can turn the guide off and shoot manually at any time.', helpStep4: 'Use a timer if needed, then take the photo. Save the captured photo, a comparison JPEG, or comparison HTML. Choose Side by side or Stacked (Before above After) for the JPEG layout.', helpExportSnapshot: 'Comparison exports use the photos and settings from when you start saving. Replacing the reference or captured result cancels an unfinished export. The JPEG layout resets to Side by side on reload.', helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Reference photos, camera video, and captured photos are processed only in the browser. This app does not send them to an external server or automatically store photos in browser storage.', helpNotesTitle: 'Notes', helpNoteCamera: 'Browser security rules normally require HTTPS or localhost for camera access. Camera capture may be unavailable when the standalone HTML is opened directly.', helpNoteManual: 'Automatic guidance may be unavailable for low-detail scenes, darkness, blur, or scenes that have changed substantially. Manual overlay shooting remains available.', helpNoteSave: 'The composition match is only an estimate of similarity to the reference composition, not a photo quality score, and it never blocks capture.',  helpOffline: 'There are no runtime network connections. Photos and camera video are processed fully locally.',
@@ -1454,13 +1446,6 @@ SOFTWARE.</pre>
           else item.removeAttribute('aria-current');
         });
         document.body.classList.toggle('camera-mode', name === 'camera');
-        const mobileFlowBar = $('#mobileFlowBar');
-        const showMobileFlowBar = name === 'result';
-        document.body.classList.toggle('has-mobile-flow-bar', showMobileFlowBar);
-        if (mobileFlowBar) {
-          mobileFlowBar.hidden = !showMobileFlowBar;
-          mobileFlowBar.querySelectorAll('[data-mobile-phase]').forEach(group => { group.hidden = group.dataset.mobilePhase !== name; });
-        }
         $('#pageIntro').hidden = name !== 'empty';
         state.phase = name;
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -2208,8 +2193,6 @@ SOFTWARE.</pre>
       }
 
       $('#chooseButton').addEventListener('click', event => { event.stopPropagation(); fileInput.click(); });
-      $('#mobileRetakeButton').addEventListener('click', openRetakeDialog);
-      $('#mobileSavePhotoButton').addEventListener('click', savePhoto);
       dropZone.addEventListener('click', event => { if (event.target.closest('button') || window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) return; fileInput.click(); });
       ['dragenter', 'dragover'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.add('is-dragging'); }));
       ['dragleave', 'drop'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.remove('is-dragging'); }));

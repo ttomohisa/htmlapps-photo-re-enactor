@@ -14,7 +14,7 @@ v1.0.0 completes the first release scope: reference-photo overlay shooting, manu
 
 1. Choose a JPEG / PNG / WebP reference image.
 2. Review the selected image without requesting camera permission.
-3. Start the camera after a plain-language privacy explanation.
+3. Start the camera explicitly; permission is requested only then. Privacy and camera requirements are explained in Help.
 4. Choose Ghost / Outline / Blink / Split to view the reference over the live camera.
 5. Use the composition guide when available. If the reference itself needs adjustment, explicitly enable manual reference adjustment before dragging, pinching, wheel-zooming, or rotating it.
 6. Optionally use the OFF / 3 / 5 / 10 second timer and capture at any time.
@@ -82,7 +82,8 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 
 - Mobile-first from 320 px.
 - Keep the introductory description without a hero heading or header version badge. Help includes a collapsed About this app section with version, MIT license, UTC build timestamp and full license text. The desktop footer shows version, MIT License and a GitHub link; the footer is hidden on smartphones.
-- Reference selection and review share a compact three-step indicator with the current step marked. Keep a single primary action per setup screen, desktop drop support, and the mobile file-picker fallback. The review shows the entire uncropped reference, metadata, camera-start and replace controls, and permission/error messaging without a duplicate fixed mobile bar.
+- Reference selection and review share a compact three-step indicator with the current step marked. Keep a single primary action per setup screen, desktop drop support, and the mobile file-picker fallback. The review shows the entire uncropped reference, metadata, camera-start and replace controls, and error messaging without a duplicate fixed mobile bar. Camera permission and privacy explanations remain in Help.
+- In the result panel, keep a single captured-photo save action, group JPEG layout and HTML comment with their respective save actions, and group retake and new-reference actions separately. Do not duplicate result controls in a fixed mobile toolbar.
 - The live preview remains adjacent to its overlay controls.
 - The smartphone action dock respects safe-area insets and keeps a large central shutter target.
 - Buttons use SVG icons and visible text where meaning could otherwise be ambiguous.

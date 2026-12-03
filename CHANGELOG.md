@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Simplify reference review and reorganize result exports into compact format-specific groups with contextual save actions; remove duplicate fixed mobile result buttons.
+
 - Remove the redundant reference heading and remaining STEP 5 label, place the mobile-only file fallback inside the picker, and fix the camera reset button's white-on-white styling.
 
 - Remove the hero heading and header version badge; use the shared About section with full MIT license, UTC build time, and a desktop footer with a GitHub link.

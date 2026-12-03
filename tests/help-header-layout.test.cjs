@@ -34,7 +34,7 @@ test('narrow header wraps the title while reserving its actions', () => {
 test('the tested Help scroll shell and camera-screen rules remain available', () => {
   assert.match(rule('.dialog-body'), /max-height:\s*min\(76vh, 680px\);\s*overflow:\s*auto/);
   assert.match(rule('.dialog-head'), /position:\s*sticky[^}]*top:\s*-20px/);
-  assert.match(css, /body\.camera-mode \.mobile-flow-bar\s*\{\s*display:\s*none !important/);
+  assert.doesNotMatch(html, /id="mobileFlowBar"/);
   assert.match(html, /data-i18n="helpOffline"/);
 });
 test('Help omits internal layout and focus audit prose', () => {
@@ -46,7 +46,7 @@ test('Help omits internal layout and focus audit prose', () => {
 test('reference setup uses native file selection and a single mobile action surface', () => {
   assert.match(html, /id="startOverview" data-step="1"/);
   assert.match(html, /aria-current="step"/);
-  assert.match(html, /const showMobileFlowBar = name === 'result';/);
+  assert.doesNotMatch(html, /id="mobileFlowBar"/);
   assert.doesNotMatch(html, /id="mobile(?:Choose|ChangeReference|StartCamera)Button"/);
   assert.match(html, /<button[^>]*id="chooseButton"[^>]*aria-describedby="referenceFormats"/);
   assert.doesNotMatch(html, /id="dropZone"[^>]*role="button"/);
@@ -80,4 +80,17 @@ test('mobile camera reset button has readable foreground and translucent backgro
   assert.match(reset, /background:\s*rgba\(255,255,255,\.08\)/);
   assert.match(reset, /color:\s*#fff/);
   assert.match(html, /id="resetOverlayButton"/);
+});
+
+test('result exports group their settings before the corresponding save action', () => {
+  assert.doesNotMatch(html, /permissionNote|id="mobile(?:FlowBar|RetakeButton|SavePhotoButton)"/);
+  const result = html.match(/<aside class="card result-actions">([\s\S]*?)<\/aside>/)?.[1] || '';
+  for (const id of ['savePhotoButton', 'saveCompareImageButton', 'saveCompareHtmlButton', 'retakeButton', 'newReferenceFromResultButton']) {
+    assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id);
+  }
+  assert.match(result, /aria-labelledby="comparisonJpegTitle"[\s\S]*id="comparisonLayout"[\s\S]*id="saveCompareImageButton"/);
+  assert.match(result, /aria-labelledby="comparisonHtmlTitle"[\s\S]*id="comparisonComment"[\s\S]*id="saveCompareHtmlButton"/);
+  assert.match(result, /id="saveCompareImageButton"[^>]*data-i18n-aria-label="saveCompareImage"/);
+  assert.match(result, /id="saveCompareHtmlButton"[^>]*data-i18n-aria-label="saveCompareHtml"/);
+  assert.match(result, /class="result-secondary-actions"/);
 });
