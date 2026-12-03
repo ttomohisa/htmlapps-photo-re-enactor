@@ -123,4 +123,4 @@ Licensed under the [MIT License](LICENSE).
 
 ## Responsive layout audit
 
-The v1.1.4 patch keeps the app name/version visible in narrow headers and pauses background scrolling while Help is open. The existing Help scroll area is preserved. Loaded reference, camera, capture and export workflows remain separate verification gates.
+The app name stays visible in narrow headers, and background scrolling pauses while Help is open. The version, build time and MIT license are available under **About this app** in Help; the desktop footer also shows the version, license and GitHub link. The existing Help scroll area is preserved. Loaded reference, camera, capture and export workflows remain separate verification gates.

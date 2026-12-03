@@ -24,11 +24,11 @@ test('only modal Help locks both background scroll roots', () => {
   assert.match(lock, /overflow:\s*hidden\s*;/);
   assert.doesNotMatch(css, /(?:html|body):has\(dialog/);
 });
-test('narrow header wraps the title and version while reserving its actions', () => {
+test('narrow header wraps the title while reserving its actions', () => {
   const narrow = css.match(/@media\s*\(max-width:\s*420px\)\s*\{([\s\S]*?)\n    \}/)?.[1] || '';
   assert.match(narrow, /\.brand-name\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap[^}]*white-space:\s*normal[^}]*overflow:\s*visible/);
   assert.match(narrow, /#headerAppName\s*\{[^}]*min-width:\s*0[^}]*overflow-wrap:\s*anywhere/);
-  assert.match(narrow, /\.version-badge\s*\{[^}]*flex:\s*0 0 auto[^}]*margin-left:\s*0/);
+  assert.doesNotMatch(html, /id="versionBadge"|class="version-badge"/);
   assert.match(narrow, /\.header-actions\s*\{[^}]*flex:\s*0 0 auto/);
 });
 test('the tested Help scroll shell and camera-screen rules remain available', () => {
@@ -54,4 +54,16 @@ test('reference setup uses native file selection and a single mobile action surf
   assert.match(html, /height: clamp\(145px, 40svh, 330px\)/);
   assert.match(css, /\.reference-preview-wrap img\s*\{[^}]*object-fit:\s*contain/);
   assert.match(html, /overview\.hidden = name !== 'empty' && name !== 'ready'/);
+});
+
+test('About and footer follow the shared layout and keep build details and license', () => {
+  assert.doesNotMatch(html, /id="introTitle"|data-i18n="introTitle"/);
+  assert.match(html, /<details class="build-details">/);
+  assert.match(html, /id="buildVersion"/);
+  assert.match(html, /id="builtAt"/);
+  assert.match(html, /<pre class="license-text" id="appLicenseText">MIT License/);
+  assert.match(html, /class="footer-inner"/);
+  assert.match(html, /id="footerVersion"/);
+  assert.match(html, /href="https:\/\/github\.com\/ttomohisa\/htmlapps-photo-re-enactor"/);
+  assert.match(css, /footer\s*\{\s*display:\s*none;/);
 });

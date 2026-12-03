@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove the hero heading and header version badge; use the shared About section with full MIT license, UTC build time, and a desktop footer with a GitHub link.
+
 - Redesign reference selection and review with a compact progress indicator, single primary action, responsive uncropped preview, and no duplicate mobile setup actions.
 
 - Clarify Japanese and English help by removing internal layout, implementation, and audit commentary while preserving usage guidance and cautions.

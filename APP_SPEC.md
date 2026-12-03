@@ -81,6 +81,7 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 ## 8. Accessibility and mobile UX
 
 - Mobile-first from 320 px.
+- Keep the introductory description without a hero heading or header version badge. Help includes a collapsed About this app section with version, MIT license, UTC build timestamp and full license text. The desktop footer shows version, MIT License and a GitHub link; the footer is hidden on smartphones.
 - Reference selection and review share a compact three-step indicator with the current step marked. Keep a single primary action per setup screen, desktop drop support, and the mobile file-picker fallback. The review shows the entire uncropped reference, metadata, camera-start and replace controls, and permission/error messaging without a duplicate fixed mobile bar.
 - The live preview remains adjacent to its overlay controls.
 - The smartphone action dock respects safe-area insets and keeps a large central shutter target.
@@ -110,7 +111,7 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 
 ## 11. Release status
 
-v1.1.4 is the responsive-audit patch candidate. Help locks background page scrolling only while open as a modal; narrow headers wrap the title and version while retaining the language and Help controls. The existing Help scroll shell is preserved. This patch still requires loaded reference/camera/capture/export verification; the following historical verification statement applies to the prior core release, not new device testing. It keeps the v1.0.0 capture and export flow while refreshing the camera surface to match the smartphone-first camera UI used by QR Reader. The core flow has been verified with real-camera testing, smartphone portrait/landscape checks, desktop checks, local-only runtime constraints, and export regression checks. Person pose matching remains a later feature.
+v1.1.4 is the responsive-audit patch candidate. Help locks background page scrolling only while open as a modal; narrow headers wrap the title while retaining the language and Help controls. The version is now shown in the footer and About this app section rather than in the header. The existing Help scroll shell is preserved. This patch still requires loaded reference/camera/capture/export verification; the following historical verification statement applies to the prior core release, not new device testing. It keeps the v1.0.0 capture and export flow while refreshing the camera surface to match the smartphone-first camera UI used by QR Reader. The core flow has been verified with real-camera testing, smartphone portrait/landscape checks, desktop checks, local-only runtime constraints, and export regression checks. Person pose matching remains a later feature.
 
 
 ## v1.1.0 camera UI refresh
