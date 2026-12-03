@@ -40,3 +40,13 @@ test('release workflow runs for version updates and gates publishing steps', () 
   assert.match(source, /if: steps\.intent\.outputs\.publish == 'true'/);
   assert.match(source, /gh release create/);
 });
+
+test('release workflow uses repository files and publishes the checked commit', () => {
+  const source = fs.readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /check-powershell-syntax\.ps1/);
+  assert.match(source, /run: \.\/scripts\/check-repository\.ps1/);
+  assert.match(source, /contents: write/);
+  assert.match(source, /--target "\$env:GITHUB_SHA"/);
+  assert.match(source, /--draft --title/);
+  assert.match(source, /gh release edit .*--draft=false --latest/);
+});

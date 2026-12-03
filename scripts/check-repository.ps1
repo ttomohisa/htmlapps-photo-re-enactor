@@ -212,7 +212,6 @@ try {
 if ($LASTEXITCODE -ne 0) { throw "Header normalization regression failed." }
 & node (Join-Path $Root "tests\app-icon.test.mjs")
 if ($LASTEXITCODE -ne 0) { throw "App icon regression failed." }
-Write-Host "[OK] Repository check passed." -ForegroundColor Green
 
 & node --test (Join-Path $Root "tests/icon-brand.test.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Brand icon regression failed." }
@@ -223,3 +222,5 @@ if ($LASTEXITCODE -ne 0) { throw "User-facing help copy regression failed." }
 
 & node --test (Join-Path $Root "tests/release-intent.test.mjs") (Join-Path $Root "tests/release.test.mjs")
 if ($LASTEXITCODE -ne 0) { throw "Release regressions failed." }
+
+Write-Host "[OK] Repository check passed." -ForegroundColor Green

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { prepareRelease } from '../scripts/prepare-release.mjs';
@@ -44,5 +45,21 @@ test('release preparation rejects mismatched versions, unsafe tags, stale builds
     if (corrupt === 'notes') fs.writeFileSync(path.join(root, 'CHANGELOG.md'), '## [1.1.0]\nOld release');
     assert.throws(() => prepareRelease(root, '1.2.0'));
     assert.equal(fs.existsSync(path.join(root, 'dist/release')), false);
+  }
+});
+
+test('prepare the actual generated standalone artifacts with the repository version', t => {
+  const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'photo-real-release-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'dist'));
+  for (const name of ['app.config.json', 'CHANGELOG.md', 'dist/index.html', 'dist/index.self-extract.html']) {
+    fs.copyFileSync(path.join(source, name), path.join(root, name));
+  }
+  const { version, slug } = JSON.parse(fs.readFileSync(path.join(root, 'app.config.json'), 'utf8'));
+  const result = prepareRelease(root, version);
+  assert.equal(result.tag, 'v' + version);
+  for (const [from, to] of [['dist/index.html', slug+'-v'+version+'.html'], ['dist/index.self-extract.html', slug+'-v'+version+'.self-extract.html']]) {
+    assert.deepEqual(fs.readFileSync(path.join(root, from)), fs.readFileSync(path.join(result.directory, to)));
   }
 });
