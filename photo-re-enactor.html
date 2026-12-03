@@ -137,14 +137,14 @@
     .drop-title { margin: 0; font-size: 20px; letter-spacing: -.02em; }
     .drop-body { margin: 0; max-width: 540px; color: var(--muted); font-size: 13px; }
     .start-overview { display: grid; gap: 8px; margin: 0 auto 14px; }
-    .start-step-label { width: min(720px, 100%); margin: 0 auto -5px; text-align: left; }
+
     .start-flow { width: min(720px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 auto; }
     .start-flow-item { min-width: 0; padding: 11px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: left; }
-    .start-flow-top { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+
     .start-flow-number { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 850; }
     .start-flow-item strong { min-width: 0; font-size: 12px; line-height: 1.35; }
-    .start-flow-item p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.5; }
-    .start-capabilities { color: var(--muted); font-size: 10px; font-weight: 650; text-align: center; margin: -4px auto 2px; }
+
+
     .format-note { color: var(--muted); font-size: 11px; }
     .file-fallback-button { display: none; }
     @media (max-width: 767px), (pointer: coarse) and (max-height: 600px) {
@@ -372,10 +372,10 @@
       .drop-title { font-size: 18px; }
       .start-flow { gap: 5px; }
       .start-flow-item { padding: 9px 7px; }
-      .start-flow-top { display: grid; justify-items: start; gap: 4px; }
+
       .start-flow-item strong { font-size: 10px; }
-      .start-flow-item p { font-size: 9px; line-height: 1.4; }
-      .start-capabilities { max-width: 330px; line-height: 1.5; }
+
+
       body.has-mobile-flow-bar { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
       .mobile-flow-bar:not([hidden]) {
         position: fixed; z-index: 82; left: 0; right: 0; bottom: 0; display: block;
@@ -788,6 +788,69 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
     }
+
+    /* Reference setup: one clear action, a compact progress strip and a photo-first review. */
+    .start-overview { width: min(780px, 100%); margin: 0 auto 14px; }
+    .start-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 6px; padding: 0; list-style: none; margin: 0; }
+    .start-flow-item { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 10px 4px 12px; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; background: transparent; color: var(--muted); }
+    .start-flow-number { width: 24px; height: 24px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--surface-muted); color: var(--muted); font-size: 12px; font-weight: 750; }
+    .start-flow-item strong { font-size: 13px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+    .start-flow-item[aria-current="step"] { border-bottom-color: var(--accent); color: var(--accent); }
+    .start-flow-item[aria-current="step"] .start-flow-number { color: white; background: var(--accent); }
+    .start-overview[data-step="2"] .start-flow-item:first-child { color: var(--accent); border-bottom-color: var(--accent); }
+    .start-overview[data-step="2"] .start-flow-item:first-child .start-flow-number { color: var(--accent); background: var(--accent-soft); }
+    .start-card { width: min(780px, 100%); margin: 0 auto; padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .drop-zone { min-height: 278px; padding: 30px 22px; gap: 14px; background: var(--surface); border: 1.5px dashed var(--line-strong); border-radius: 18px; }
+    .drop-icon { width: 64px; height: 64px; background: var(--accent-soft); border-radius: 19px; }
+    .drop-icon svg { width: 34px; height: 34px; }
+    .drop-title { font-size: 23px; line-height: 1.35; }
+    .drop-body { margin-top: 5px; }
+    .drop-zone .button.primary { min-height: 48px; min-width: 220px; padding-inline: 20px; }
+    .format-note { font-size: 12px; }
+    .ready-grid { width: min(960px, 100%); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 0; align-items: stretch; padding: 12px; }
+    .ready-grid .preview-card { border: 0; box-shadow: none; background: transparent; border-radius: 12px; }
+    .reference-preview-wrap { height: clamp(220px, 49vh, 470px); min-height: 0; border-radius: 12px; background: #171c19; }
+    .reference-preview-wrap img { width: 100%; height: 100%; min-height: 0; max-height: 100%; object-fit: contain; }
+    .preview-caption { display: grid; gap: 3px; border: 0; padding: 12px 4px 3px; }
+    .reference-name { font-size: 14px; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .reference-meta { font-size: 12px; white-space: normal; }
+    .ready-grid .ready-actions { min-width: 0; border: 0; box-shadow: none; padding: 24px clamp(16px, 3vw, 32px); gap: 12px; background: transparent; }
+    .ready-actions h3 { font-size: 23px; line-height: 1.3; }
+    .ready-actions .button.primary { min-height: 52px; margin-top: 4px; }
+    .ready-actions .privacy-line { margin: 0; font-size: 12px; }
+    .ready-actions #changeReferenceButton { align-self: center; min-height: 44px; }
+    @media (max-width: 760px) {
+      .start-flow-item { gap: 5px; padding: 8px 3px 10px; }
+      .start-flow-item strong { font-size: 12px; }
+      .start-flow-number { width: 21px; height: 21px; font-size: 11px; }
+      .ready-grid { grid-template-columns: minmax(0, 1fr); padding: 10px; }
+      .reference-preview-wrap { height: clamp(145px, 40vh, 330px); height: clamp(145px, 40svh, 330px); }
+      .ready-grid .ready-actions { padding: 14px 5px 5px; gap: 8px; }
+      .ready-actions h3 { font-size: 19px; }
+      .ready-actions .button.primary { margin-top: 2px; }
+      .preview-caption { padding: 9px 4px 2px; }
+      .drop-zone { min-height: 240px; padding: 22px 15px; }
+      .drop-title { font-size: 20px; }
+      .drop-zone .button.primary { width: min(100%, 320px); min-width: 0; }
+    }
+    @media (max-width: 767px), (pointer: coarse) {
+      .drop-zone { border-style: solid; cursor: default; }
+      .drop-body { display: none; }
+      .drop-zone:not(.is-dragging):hover { border-color: var(--line-strong); background: var(--surface); }
+    }
+    @media (max-width: 600px) {
+      .start-overview { margin-bottom: 12px; }
+      .start-flow-item { flex-direction: column; text-align: center; gap: 4px; }
+      .start-flow-item strong { font-size: 11px; }
+      .start-card { padding: 0; gap: 6px; }
+      .drop-zone { min-height: 0; padding: 22px 12px; gap: 12px; }
+      .drop-icon { width: 54px; height: 54px; }
+      .drop-icon svg { width: 29px; height: 29px; }
+      .file-fallback-button { margin-top: 0; }
+      .ready-grid { gap: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .drop-zone { transition: none; } }
+
   </style>
 </head>
 <body>
@@ -824,40 +887,34 @@
     </section>
 
     <!-- APP:BEGIN -->
-    <section class="start-overview" id="startOverview" aria-label="撮影の流れ" data-i18n-aria-label="startFlowLabel">
-      <div class="start-flow">
-        <div class="start-flow-item"><div class="start-flow-top"><span class="start-flow-number">1</span><strong data-i18n="startFlow1Title">元写真を選ぶ</strong></div><p data-i18n="startFlow1Body">昔の写真やBefore写真を読み込みます</p></div>
-        <div class="start-flow-item"><div class="start-flow-top"><span class="start-flow-number">2</span><strong data-i18n="startFlow2Title">重ねて構図を合わせる</strong></div><p data-i18n="startFlow2Body">Ghost / Splitや構図ガイドを見ながら撮影します</p></div>
-        <div class="start-flow-item"><div class="start-flow-top"><span class="start-flow-number">3</span><strong data-i18n="startFlow3Title">比べて保存する</strong></div><p data-i18n="startFlow3Body">Before / After、比較画像・HTMLで残せます</p></div>
-      </div>
-      <div class="start-capabilities" data-i18n="startCapabilities">Ghost / Outline / Blink / Split · 構図ガイド · タイマー · 比較HTML</div>
+    <section class="start-overview" id="startOverview" data-step="1" aria-label="撮影の流れ" data-i18n-aria-label="startFlowLabel">
+      <ol class="start-flow">
+        <li class="start-flow-item" aria-current="step"><span class="start-flow-number" aria-hidden="true">1</span><strong data-i18n="startFlow1Title">元写真</strong></li>
+        <li class="start-flow-item"><span class="start-flow-number" aria-hidden="true">2</span><strong data-i18n="startFlow2Title">撮影</strong></li>
+        <li class="start-flow-item"><span class="start-flow-number" aria-hidden="true">3</span><strong data-i18n="startFlow3Title">比較・保存</strong></li>
+      </ol>
     </section>
 
-    <section id="emptyScreen" class="card start-card" aria-labelledby="chooseTitle">
-      <span class="step-label start-step-label" data-i18n="step1">STEP 1</span>
-      <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-describedby="dropDescription">
+    <section id="emptyScreen" class="start-card" aria-labelledby="chooseTitle">
+      <div class="drop-zone" id="dropZone" >
         <div class="drop-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 3.5 3.5 2.2-2.2L20 18"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="15" height="12" rx="2"/><circle cx="8" cy="7.5" r="1.3"/><path d="m4 13 4-3 3 3 2-2 4.5 4M16 18h6m-3-3v6"/></svg>
         </div>
         <div>
-          <h3 class="drop-title" id="chooseTitle" data-i18n="chooseTitle">同じ構図で撮り直したい写真を選んでください</h3>
-          <p class="drop-body" id="dropDescription" data-i18n="chooseBody">元写真を重ねて構図を合わせ、撮影後はBefore / Afterで見比べて保存できます。</p>
+          <h3 class="drop-title" id="chooseTitle" data-i18n="chooseTitle">元写真を選ぶ</h3>
+          <p class="drop-body" id="dropDescription" data-i18n="chooseBody">写真をここにドロップするか、選択してください。</p>
         </div>
-        <button class="button primary" id="chooseButton" type="button">
+        <button class="button primary" id="chooseButton" type="button" aria-describedby="referenceFormats">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6l2 2h8v9H4z"/><path d="M12 12v4m-2-2h4"/></svg>
           <span data-i18n="chooseButton">元写真を選ぶ</span>
         </button>
-        <span class="format-note" data-i18n="formats">JPEG / PNG / WebP · 最大50 MB</span>
+        <span class="format-note" id="referenceFormats" data-i18n="formats">JPEG / PNG / WebP · 最大50 MB</span>
       </div>
       <button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
       <input id="fileFallbackInput" type="file" hidden>
-      <div class="privacy-line">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.7 8 7 10 4.3-2 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
-        <span data-i18n="choosePrivacy">写真はこの端末内だけで処理します。</span>
-      </div>
     </section>
 
-    <section id="readyScreen" class="ready-grid" hidden aria-labelledby="readyTitle">
+    <section id="readyScreen" class="card ready-grid" hidden aria-labelledby="readyTitle">
       <article class="card preview-card">
         <div class="reference-preview-wrap"><img id="referencePreview" alt=""></div>
         <div class="preview-caption">
@@ -866,9 +923,8 @@
         </div>
       </article>
       <aside class="card ready-actions">
-        <span class="step-label" data-i18n="step2">STEP 2</span>
-        <h3 id="readyTitle" data-i18n="readyTitle">元写真を確認しました</h3>
-        <p data-i18n="readyBody">この写真をライブ映像へ重ねて構図を合わせます。カメラ映像は外部へ送信されません。</p>
+        <h3 id="readyTitle" data-i18n="readyTitle">この写真を重ねて撮影</h3>
+        <p data-i18n="readyBody">カメラ映像に元写真を重ねて構図を合わせます。</p>
         <div class="error-box" id="cameraError" role="alert">
           <strong id="cameraErrorTitle"></strong>
           <span id="cameraErrorMessage"></span>
@@ -878,13 +934,13 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.3-2h7.4L17 8h3v10H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
           <span data-i18n="startCamera">撮影を開始</span>
         </button>
-        <button class="button" id="changeReferenceButton" type="button">
+        <button class="button quiet" id="changeReferenceButton" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z"/><path d="m5 16 4-4 3 3 2-2 5 4"/></svg>
           <span data-i18n="changeReference">別の写真を選ぶ</span>
         </button>
         <div class="privacy-line">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V8a4 4 0 0 1 8 0v2"/><rect x="5" y="10" width="14" height="10" rx="2"/></svg>
-          <span data-i18n="permissionNote">「撮影を開始」を押したときだけカメラ権限を求めます。</span>
+          <span data-i18n="permissionNote">撮影を開始するとカメラの使用許可を求めます。映像は端末内で処理します。</span>
         </div>
       </aside>
     </section>
@@ -1098,22 +1154,6 @@
   <footer><span id="footerName">Photo Re-Enactor</span> · MIT License · <span data-i18n="footer">写真の比較と撮影はブラウザー内で完結</span></footer>
 
   <nav class="mobile-flow-bar" id="mobileFlowBar" hidden aria-label="主な操作" data-i18n-aria-label="mobileActions">
-    <div class="mobile-flow-group" data-mobile-phase="empty">
-      <button class="mobile-flow-action primary" id="mobileChooseButton" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6l2 2h8v9H4z"/><path d="M12 12v4m-2-2h4"/></svg>
-        <span data-i18n="chooseButton">元写真を選ぶ</span>
-      </button>
-    </div>
-    <div class="mobile-flow-group" data-mobile-phase="ready" hidden>
-      <button class="mobile-flow-action secondary" id="mobileChangeReferenceButton" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z"/><path d="m5 16 4-4 3 3 2-2 5 4"/></svg>
-        <span data-i18n="changeReference">別の写真を選ぶ</span>
-      </button>
-      <button class="mobile-flow-action primary" id="mobileStartCameraButton" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.3-2h7.4L17 8h3v10H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-        <span data-i18n="startCamera">撮影を開始</span>
-      </button>
-    </div>
     <div class="mobile-flow-group" data-mobile-phase="result" hidden>
       <button class="mobile-flow-action secondary" id="mobileRetakeButton" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.2-2h7.6L17 8h3v10H4z"/><path d="M8 14a4 4 0 0 0 7 2M16 12a4 4 0 0 0-7-2"/></svg>
@@ -1248,8 +1288,8 @@
       const translations = {
         ja: {
           brandMeta: '写真を重ねて構図を合わせる · 完全ローカル処理', introTitle: '同じ構図で、もう一度撮る', introBody: '昔の写真やBefore写真をカメラ映像へ重ねて、できるだけ同じ構図で撮影できます。', localBadge: '完全ローカル処理',
-          chooseTitle: '同じ構図で撮り直したい写真を選んでください', chooseBody: '元写真を重ねて構図を合わせ、撮影後はBefore / Afterで見比べて保存できます。', chooseButton: '元写真を選ぶ', fileFallback: 'ファイルから選択', formats: 'JPEG / PNG / WebP · 最大50 MB', choosePrivacy: '写真はこの端末内だけで処理します。', startFlowLabel: '撮影の流れ', startFlow1Title: '元写真を選ぶ', startFlow1Body: '昔の写真やBefore写真を読み込みます', startFlow2Title: '重ねて構図を合わせる', startFlow2Body: 'Ghost / Splitや構図ガイドを見ながら撮影します', startFlow3Title: '比べて保存する', startFlow3Body: 'Before / After、比較画像・HTMLで残せます', startCapabilities: 'Ghost / Outline / Blink / Split · 構図ガイド · タイマー · 比較HTML', mobileActions: '主な操作',
-          step1: 'STEP 1', step2: 'STEP 2', readyTitle: '元写真を確認しました', readyBody: 'この写真をライブ映像へ重ねて構図を合わせます。カメラ映像は外部へ送信されません。', startCamera: '撮影を開始', startingCamera: 'カメラを準備中…', changeReference: '別の写真を選ぶ', permissionNote: '「撮影を開始」を押したときだけカメラ権限を求めます。', details: '詳細',
+          chooseTitle: '元写真を選ぶ', chooseBody: '写真をここにドロップするか、選択してください。', chooseButton: '元写真を選ぶ', fileFallback: 'ファイルから選択', formats: 'JPEG / PNG / WebP · 最大50 MB', startFlowLabel: '撮影の流れ', startFlow1Title: '元写真', startFlow2Title: '撮影', startFlow3Title: '比較・保存', mobileActions: '主な操作',
+          readyTitle: 'この写真を重ねて撮影', readyBody: 'カメラ映像に元写真を重ねて構図を合わせます。', startCamera: '撮影を開始', startingCamera: 'カメラを準備中…', changeReference: '別の写真を選ぶ', permissionNote: '撮影を開始するとカメラの使用許可を求めます。映像は端末内で処理します。', details: '詳細',
           backToReference: '元写真へ戻る', cameraHint: 'ガイドに合わせてカメラを動かします', gestureHint: '必要なら元写真も手動調整できます', manualAdjust: '元写真を手動調整', manualAdjustHint: '必要なときだけONにしてドラッグ・ピンチします', manualAdjustActive: '元写真を調整中', manualAdjustActiveSub: '調整後にOFFにすると構図ガイドを再開します', adjustOverlay: '重ね方を調整', overlayMode: '表示モード', overlayModeGhostHint: '元写真を半透明で重ねます', overlayModeOutlineHint: '元写真の主な輪郭だけを表示します', overlayModeBlinkHint: '元写真とライブ映像をゆっくり交互に表示します', overlayModeBlinkReducedHint: '動きを減らす設定が有効なため、点滅を停止しています', overlayModeSplitHint: '元写真とライブ映像を境界で見比べます', splitPosition: '境界位置', opacity: '透明度', scale: '元写真の大きさ', rotation: '元写真の傾き', resetOverlay: '位置をリセット', switchCamera: 'カメラ切替', takePhoto: '撮影',
           guideToggle: '構図ガイド', guideToggleHint: '元写真とのずれを目安として案内します', guideCaution: '一致度は構図の近さの目安です', guidePreparing: '構図を確認しています…', guidePreparingShort: '構図を確認中…', guideOff: '構図ガイドはOFFです', guideUnavailable: '自動で構図を確認できません', guideUnavailableSub: '重ね表示を使って手動で合わせられます', guideClose: 'ほぼ同じ構図です', guideLeft: 'カメラを少し左へ', guideRight: 'カメラを少し右へ', guideUp: 'カメラを少し上へ', guideDown: 'カメラを少し下へ', guideCloser: '少し近づいてください', guideFarther: '少し離れてください', guideTiltLeft: 'カメラを左へ傾けてください', guideTiltRight: 'カメラを右へ傾けてください', guideScore: '構図の一致 {score}%',
           timerLabel: '撮影タイマー', timerOff: 'タイマー OFF', timerSeconds: '{seconds}秒', cancelTimer: 'タイマーをキャンセル', timerCancelled: 'タイマーをキャンセルしました',
@@ -1260,8 +1300,8 @@
         },
         en: {
           brandMeta: 'Reference overlay · Fully local processing', introTitle: 'Retake it from the same composition', introBody: 'Overlay an old or Before photo on the live camera and line up the scene before taking a new photo.', localBadge: 'Fully local processing',
-          chooseTitle: 'Choose the photo you want to recreate', chooseBody: 'Overlay the reference, line up the composition, then compare and save the Before / After result.', chooseButton: 'Choose reference photo', fileFallback: 'Choose from files', formats: 'JPEG / PNG / WebP · up to 50 MB', choosePrivacy: 'Your photo is processed only on this device.', startFlowLabel: 'Capture flow', startFlow1Title: 'Choose a reference', startFlow1Body: 'Use an old photo or Before image', startFlow2Title: 'Line up and capture', startFlow2Body: 'Use Ghost / Split and the composition guide', startFlow3Title: 'Compare and save', startFlow3Body: 'Keep Before / After, an image, or comparison HTML', startCapabilities: 'Ghost / Outline / Blink / Split · composition guide · timer · comparison HTML', mobileActions: 'Main actions',
-          step1: 'STEP 1', step2: 'STEP 2', readyTitle: 'Reference photo ready', readyBody: 'This photo will be placed over the live view so you can line up the composition. Camera video is not sent outside the browser.', startCamera: 'Start shooting', startingCamera: 'Starting camera…', changeReference: 'Choose another photo', permissionNote: 'Camera permission is requested only after you press Start shooting.', details: 'Details',
+          chooseTitle: 'Choose a reference photo', chooseBody: 'Drop a photo here or choose one from your device.', chooseButton: 'Choose reference photo', fileFallback: 'Choose from files', formats: 'JPEG / PNG / WebP · up to 50 MB', startFlowLabel: 'Capture flow', startFlow1Title: 'Reference', startFlow2Title: 'Shoot', startFlow3Title: 'Compare & save', mobileActions: 'Main actions',
+          readyTitle: 'Shoot with this photo', readyBody: 'Line up the scene with this photo over the live camera view.', startCamera: 'Start shooting', startingCamera: 'Starting camera…', changeReference: 'Choose another photo', permissionNote: 'Camera access is requested when you start shooting. Video stays on your device.', details: 'Details',
           backToReference: 'Back to reference', cameraHint: 'Move the camera to follow the composition guide', gestureHint: 'You can manually adjust the reference if needed', manualAdjust: 'Adjust reference manually', manualAdjustHint: 'Turn this on only when you need to drag or pinch the reference', manualAdjustActive: 'Adjusting reference', manualAdjustActiveSub: 'Turn this off to resume composition guidance', adjustOverlay: 'Adjust overlay', overlayMode: 'Overlay mode', overlayModeGhostHint: 'Shows the reference as a transparent overlay', overlayModeOutlineHint: 'Shows the main reference edges only', overlayModeBlinkHint: 'Slowly alternates the reference and live view', overlayModeBlinkReducedHint: 'Blink is paused because reduced-motion is enabled', overlayModeSplitHint: 'Compares the reference and live view across a movable boundary', splitPosition: 'Split position', opacity: 'Opacity', scale: 'Reference size', rotation: 'Reference tilt', resetOverlay: 'Reset position', switchCamera: 'Switch camera', takePhoto: 'Take photo',
           guideToggle: 'Composition guide', guideToggleHint: 'Uses the reference to suggest the largest current offset', guideCaution: 'The match score is only a composition estimate', guidePreparing: 'Checking composition…', guidePreparingShort: 'Checking…', guideOff: 'Composition guide is off', guideUnavailable: 'Automatic composition check is unavailable', guideUnavailableSub: 'You can still line up the scene with the overlay', guideClose: 'Composition looks very close', guideLeft: 'Move the camera a little to the left', guideRight: 'Move the camera a little to the right', guideUp: 'Move the camera a little up', guideDown: 'Move the camera a little down', guideCloser: 'Move a little closer', guideFarther: 'Move a little farther away', guideTiltLeft: 'Tilt the camera a little to the left', guideTiltRight: 'Tilt the camera a little to the right', guideScore: 'Composition match {score}%',
           timerLabel: 'Capture timer', timerOff: 'Timer OFF', timerSeconds: '{seconds}s', cancelTimer: 'Cancel timer', timerCancelled: 'Timer cancelled',
@@ -1363,16 +1403,22 @@
       function showScreen(name) {
         if (name !== 'result') clearResultBlinkTimer();
         emptyScreen.hidden = name !== 'empty'; readyScreen.hidden = name !== 'ready'; cameraScreen.hidden = name !== 'camera'; resultScreen.hidden = name !== 'result';
-        $('#startOverview').hidden = name !== 'empty';
+        const overview = $('#startOverview');
+        overview.hidden = name !== 'empty' && name !== 'ready';
+        overview.dataset.step = name === 'ready' ? '2' : '1';
+        overview.querySelectorAll('.start-flow-item').forEach((item, index) => {
+          if (index === (name === 'ready' ? 1 : 0)) item.setAttribute('aria-current', 'step');
+          else item.removeAttribute('aria-current');
+        });
         document.body.classList.toggle('camera-mode', name === 'camera');
         const mobileFlowBar = $('#mobileFlowBar');
-        const showMobileFlowBar = name !== 'camera';
+        const showMobileFlowBar = name === 'result';
         document.body.classList.toggle('has-mobile-flow-bar', showMobileFlowBar);
         if (mobileFlowBar) {
           mobileFlowBar.hidden = !showMobileFlowBar;
           mobileFlowBar.querySelectorAll('[data-mobile-phase]').forEach(group => { group.hidden = group.dataset.mobilePhase !== name; });
         }
-        $('#pageIntro').hidden = name === 'camera' || name === 'result';
+        $('#pageIntro').hidden = name !== 'empty';
         state.phase = name;
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       }
@@ -1789,7 +1835,7 @@
         referencePreview.src = newUrl; referencePreview.alt = file.name || '';
         ghostOverlay.src = newUrl; ghostOverlay.alt = '';
         if (state.overlayMode === 'outline') await buildOutlineOverlay();
-        $('#referenceName').textContent = file.name || 'photo';
+        $('#referenceName').textContent = file.name || 'photo'; $('#referenceName').title = file.name || 'photo';
         $('#stageReferenceName').textContent = file.name || 'photo';
         $('#referenceMeta').textContent = `${image.naturalWidth} × ${image.naturalHeight} · ${formatBytes(file.size)}`;
         outputFilename.value = defaultFilenameBase();
@@ -1829,7 +1875,7 @@
       async function startCamera() {
         if (!state.referenceFile) return;
         clearCameraError();
-        state.phase = 'starting-camera'; $('#startCameraButton').disabled = true; $('#mobileStartCameraButton').disabled = true; $('#startCameraButton span').textContent = translate('startingCamera'); $('#mobileStartCameraButton span').textContent = translate('startingCamera');
+        state.phase = 'starting-camera'; $('#startCameraButton').disabled = true; $('#startCameraButton span').textContent = translate('startingCamera');
         try {
           stopCameraStream();
           const stream = await requestCameraStream();
@@ -1838,7 +1884,7 @@
         } catch (error) {
           stopCameraStream(); showScreen('ready'); showCameraError(error?.code === 'INSECURE_CONTEXT' ? 'cameraSecure' : cameraErrorKey(error), error);
         } finally {
-          $('#startCameraButton').disabled = false; $('#mobileStartCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera'); $('#mobileStartCameraButton span').textContent = translate('startCamera');
+          $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
         }
       }
       async function switchCamera() {
@@ -2119,13 +2165,9 @@
       }
 
       $('#chooseButton').addEventListener('click', event => { event.stopPropagation(); fileInput.click(); });
-      $('#mobileChooseButton').addEventListener('click', () => fileInput.click());
-      $('#mobileChangeReferenceButton').addEventListener('click', chooseNewReference);
-      $('#mobileStartCameraButton').addEventListener('click', startCamera);
       $('#mobileRetakeButton').addEventListener('click', openRetakeDialog);
       $('#mobileSavePhotoButton').addEventListener('click', savePhoto);
-      dropZone.addEventListener('click', event => { if (event.target.closest('button')) return; fileInput.click(); });
-      dropZone.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); fileInput.click(); } });
+      dropZone.addEventListener('click', event => { if (event.target.closest('button') || window.matchMedia('(max-width: 767px), (pointer: coarse)').matches) return; fileInput.click(); });
       ['dragenter', 'dragover'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.add('is-dragging'); }));
       ['dragleave', 'drop'].forEach(type => dropZone.addEventListener(type, event => { event.preventDefault(); dropZone.classList.remove('is-dragging'); }));
       dropZone.addEventListener('drop', event => { const file = event.dataTransfer?.files?.[0]; if (file) loadReference(file); });

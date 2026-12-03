@@ -81,6 +81,7 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 ## 8. Accessibility and mobile UX
 
 - Mobile-first from 320 px.
+- Reference selection and review share a compact three-step indicator with the current step marked. Keep a single primary action per setup screen, desktop drop support, and the mobile file-picker fallback. The review shows the entire uncropped reference, metadata, camera-start and replace controls, and permission/error messaging without a duplicate fixed mobile bar.
 - The live preview remains adjacent to its overlay controls.
 - The smartphone action dock respects safe-area insets and keeps a large central shutter target.
 - Buttons use SVG icons and visible text where meaning could otherwise be ambiguous.

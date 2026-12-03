@@ -42,3 +42,16 @@ test('Help omits internal layout and focus audit prose', () => {
   assert.doesNotMatch(html, /helpLayout: '使い方を開いている間は背景のスクロールを止めます。狭い画面でもアプリ名とバージョンを確認できます。'/);
   assert.doesNotMatch(html, /helpLayout: 'Opening Help pauses background scrolling\. The app name and version remain visible on narrow screens\.'/);
 });
+
+test('reference setup uses native file selection and a single mobile action surface', () => {
+  assert.match(html, /id="startOverview" data-step="1"/);
+  assert.match(html, /aria-current="step"/);
+  assert.match(html, /const showMobileFlowBar = name === 'result';/);
+  assert.doesNotMatch(html, /id="mobile(?:Choose|ChangeReference|StartCamera)Button"/);
+  assert.match(html, /<button[^>]*id="chooseButton"[^>]*aria-describedby="referenceFormats"/);
+  assert.doesNotMatch(html, /id="dropZone"[^>]*role="button"/);
+  assert.match(html, /id="fileFallbackButton"/);
+  assert.match(html, /height: clamp\(145px, 40svh, 330px\)/);
+  assert.match(css, /\.reference-preview-wrap img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(html, /overview\.hidden = name !== 'empty' && name !== 'ready'/);
+});

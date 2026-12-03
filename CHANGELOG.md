@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Redesign reference selection and review with a compact progress indicator, single primary action, responsive uncropped preview, and no duplicate mobile setup actions.
+
 - Clarify Japanese and English help by removing internal layout, implementation, and audit commentary while preserving usage guidance and cautions.
 
 ## 1.1.4 - 2026-10-10
