@@ -18,7 +18,7 @@ GitHub Pages delivers the initial HTML. After it loads, reference-photo decoding
 
 ## Features
 
-- **Recreate a previous composition** — Load a JPEG / PNG / WebP reference and place it over the live camera while shooting.
+- **Recreate a previous composition** — Load a JPEG / PNG / WebP reference (up to 50 MB) and place it over the live camera while shooting.
 - **Four overlay views** — Switch among Ghost, Outline, Blink, and Split depending on the scene.
 - **One plain-language instruction at a time** — Local analysis estimates the largest horizontal, vertical, distance, or tilt offset and tells you what to adjust next.
 - **A complete manual fallback** — If automatic guidance is unsuitable, explicitly enable **Adjust reference manually** and move, zoom, or rotate the reference yourself.
@@ -38,19 +38,19 @@ Because camera APIs require a secure context in current browsers, the **HTTPS Gi
 
 ### Use the single HTML
 
-Release artifacts are `dist/index.html` and `dist/index.self-extract.html`. Both package the application into a single file.
+Download the readable or self-extracting HTML from [GitHub Releases](https://github.com/ttomohisa/htmlapps-photo-re-enactor/releases). Local builds are `dist/index.html` and `dist/index.self-extract.html`. Both contain the entire application.
 
 Some browsers do not allow camera access from an HTML file opened through `file://`. Use HTTPS or localhost when testing or using the camera.
 
 ## Usage
 
-1. Choose the JPEG / PNG / WebP photo whose composition you want to recreate. Camera permission is not requested yet.
+1. Choose the JPEG / PNG / WebP photo whose composition you want to recreate. Camera permission is not requested yet. On smartphones, **Choose from files** is also available.
 2. Review the reference and press **Start shooting**.
 3. Choose Ghost / Outline / Blink / Split as needed, then move the camera according to the composition guide when it is available.
 4. If the reference itself needs adjustment, enable **Adjust reference manually**, then drag, pinch/zoom, or rotate it. Turning the mode off resumes composition guidance.
 5. Optionally choose a 3 / 5 / 10 second timer and press the shutter. A low match score never blocks capture.
 6. After capture, switch among Split, Ghost, and Blink to compare Before and After. In Split mode, drag the divider directly on the image.
-7. Choose **Side by side** (default) or **Stacked (Before above After)** in **Comparison JPEG layout**, then save the captured photo, comparison image, and/or standalone comparison HTML. The HTML can also download Before and After individually. **Retake** asks for confirmation before returning to the camera while keeping the same reference and alignment.
+7. Choose **Side by side** (default) or **Stacked (Before above After)** in **Comparison JPEG layout**, in the comparison image section. Save the captured photo, comparison JPEG, or comparison HTML separately. You can add an optional comment before saving HTML. The HTML can also download Before and After individually. **Retake** asks for confirmation before returning to the camera while keeping the same reference and alignment.
 
 Comparison exports use the photos, filename, layout, and HTML details from when saving starts. Changes to these fields apply to the next export. Replacing the reference or completing another capture cancels an unfinished export. Stacked JPEGs use `-compare-stacked.jpg`; horizontal JPEGs keep `-compare.jpg`. The layout is session-only and resets on reload; it does not change the photos’ aspect ratio or the interactive comparison viewer.
 
@@ -74,6 +74,10 @@ The repository includes a workflow that runs the template's standard Repository 
 4. After a successful deployment, the app is available at `https://ttomohisa.github.io/htmlapps-photo-re-enactor/`.
 
 Every push to `main` runs `scripts/check-repository.ps1` on Windows, rebuilds and verifies the readable and self-extracting single HTML files, and then publishes `dist`.
+
+A version increase in `app.config.json` on `main` also triggers **Publish release**. After checks pass, it creates the matching `vX.Y.Z` tag and GitHub Release with both versioned HTML files and `SHA256SUMS.txt`. Existing tags are not overwritten. A manual run on `main` requires the exact current version.
+
+The version, build time and full MIT license are available in **About this app** under Help.
 
 ## Development and build
 
@@ -121,6 +125,3 @@ Copyright © 2026 ttomohisa
 
 Licensed under the [MIT License](LICENSE).
 
-## Responsive layout audit
-
-The app name stays visible in narrow headers, and background scrolling pauses while Help is open. The version, build time and MIT license are available under **About this app** in Help; the desktop footer also shows the version, license and GitHub link. The existing Help scroll area is preserved. Loaded reference, camera, capture and export workflows remain separate verification gates.
