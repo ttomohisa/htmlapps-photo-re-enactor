@@ -200,7 +200,7 @@ $previousExportHtml = $env:PHOTO_EXPORT_HTML
 try {
   foreach ($relative in @("src\index.template.html", "photo-re-enactor.html", "dist\index.html", "dist\index.self-extract.html")) {
     $env:PHOTO_EXPORT_HTML = Join-Path $Root $relative
-    & node --test (Join-Path $Root "tests\comparison-export.test.cjs") (Join-Path $Root "tests\help-header-layout.test.cjs")
+    & node --test (Join-Path $Root "tests\comparison-export.test.cjs") (Join-Path $Root "tests\help-header-layout.test.cjs") (Join-Path $Root "tests\async-lifecycle.test.cjs")
     if ($LASTEXITCODE -ne 0) { throw "Comparison export tests failed: $relative" }
   }
 } finally {
@@ -212,7 +212,6 @@ try {
 if ($LASTEXITCODE -ne 0) { throw "Header normalization regression failed." }
 & node (Join-Path $Root "tests\app-icon.test.mjs")
 if ($LASTEXITCODE -ne 0) { throw "App icon regression failed." }
-Write-Host "[OK] Repository check passed." -ForegroundColor Green
 
 & node --test (Join-Path $Root "tests/icon-brand.test.cjs")
 if ($LASTEXITCODE -ne 0) { throw "Brand icon regression failed." }
@@ -220,3 +219,8 @@ if ($LASTEXITCODE -ne 0) { throw "Brand icon regression failed." }
 # Keep internal QA/implementation prose out of user-facing help.
 & node (Join-Path $Root "tests/help-copy.test.cjs")
 if ($LASTEXITCODE -ne 0) { throw "User-facing help copy regression failed." }
+
+& node --test (Join-Path $Root "tests/release-intent.test.mjs") (Join-Path $Root "tests/release.test.mjs")
+if ($LASTEXITCODE -ne 0) { throw "Release regressions failed." }
+
+Write-Host "[OK] Repository check passed." -ForegroundColor Green

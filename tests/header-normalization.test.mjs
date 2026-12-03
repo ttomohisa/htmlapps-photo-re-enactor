@@ -39,9 +39,13 @@ function element(tag) {
 }
 for (const target of targets) {
   const html = fs.readFileSync(path.resolve(root, target), 'utf8');
-  test(`${target}: three-part header version matches app metadata`, () => {
+  test(`${target}: footer version and About metadata match app metadata`, () => {
     assert.match(config.version, /^\d+\.\d+\.\d+$/);
-    assert.equal(html.match(/class="(?:version-badge|version)"[^>]*>([^<]+)/)?.[1], `v${config.version}`);
+    assert.doesNotMatch(html, /id="versionBadge"|class="version-badge"/);
+    assert.equal(html.match(/id="footerVersion"[^>]*>([^<]+)/)?.[1], `v${config.version}`);
+    assert.match(html, /id="buildVersion"/);
+    assert.match(html, /\$\('#buildVersion'\)\.textContent = APP_CONFIG\.version/);
+    assert.match(html, /BUILD_MANIFEST\.generatedAtUtc/);
     if (popup) assert.ok(html.includes(`app:'Pop-up Face Check-in',version:'${config.version}'`), 'history export app version matches');
     if (!video && !popup && !target.startsWith('src/')) {
       const start = html.search(/const APP_CONFIG\s*=/);

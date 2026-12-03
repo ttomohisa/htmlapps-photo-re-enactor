@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-The default generated starter application contains no bundled third-party library code.
+Photo Re-Enactor contains no bundled third-party library code.
 
 Browser APIs and system fonts are used directly. The GitHub Actions workflows reference their respective GitHub-maintained actions under the terms published by those projects.
 

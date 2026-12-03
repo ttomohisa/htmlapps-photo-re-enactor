@@ -1,9 +1,9 @@
-# APP_SPEC.md — Photo Re-Enactor v1.1.4
+# APP_SPEC.md — Photo Re-Enactor v1.2.0
 
 ## 1. Product identity
 
 - **Name:** Photo Re-Enactor / 同じ構図で撮る
-- **Version:** v1.1.4
+- **Version:** v1.2.0
 - **Purpose:** Use a previous or Before photo as a ghost overlay while photographing the same scene again.
 - **Primary environment:** Smartphone camera, with desktop support.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -14,7 +14,7 @@ v1.0.0 completes the first release scope: reference-photo overlay shooting, manu
 
 1. Choose a JPEG / PNG / WebP reference image.
 2. Review the selected image without requesting camera permission.
-3. Start the camera after a plain-language privacy explanation.
+3. Start the camera explicitly; permission is requested only then. Privacy and camera requirements are explained in Help.
 4. Choose Ghost / Outline / Blink / Split to view the reference over the live camera.
 5. Use the composition guide when available. If the reference itself needs adjustment, explicitly enable manual reference adjustment before dragging, pinching, wheel-zooming, or rotating it.
 6. Optionally use the OFF / 3 / 5 / 10 second timer and capture at any time.
@@ -49,7 +49,7 @@ v1.0.0 completes the first release scope: reference-photo overlay shooting, manu
 ## 4. States
 
 - `empty`: no reference image; primary action is choosing one.
-- `loading-reference`: image is decoding; old camera/result state is invalidated.
+- `loading-reference`: image is decoding; old camera work is invalidated; the previous result is kept until successful decode.
 - `ready`: reference preview is available; camera permission has not been requested yet.
 - `starting-camera`: camera permission / stream startup in progress.
 - `camera`: live camera and Ghost overlay are active.
@@ -81,6 +81,9 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 ## 8. Accessibility and mobile UX
 
 - Mobile-first from 320 px.
+- Keep the introductory description without a hero heading or header version badge. Help includes a collapsed About this app section with version, MIT license, UTC build timestamp and full license text. The desktop footer shows version, MIT License and a GitHub link; the footer is hidden on smartphones.
+- Reference selection and review share a compact three-step indicator with the current step marked. Keep a single primary action per setup screen, desktop drop support, and the mobile file-picker fallback. The review shows the entire uncropped reference, metadata, camera-start and replace controls, and error messaging without a duplicate fixed mobile bar. Camera permission and privacy explanations remain in Help.
+- In the result panel, keep a single captured-photo save action, group JPEG layout and HTML comment with their respective save actions, and group retake and new-reference actions separately. Do not duplicate result controls in a fixed mobile toolbar.
 - The live preview remains adjacent to its overlay controls.
 - The smartphone action dock respects safe-area insets and keeps a large central shutter target.
 - Buttons use SVG icons and visible text where meaning could otherwise be ambiguous.
@@ -109,8 +112,11 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 
 ## 11. Release status
 
-v1.1.4 is the responsive-audit patch candidate. Help locks background page scrolling only while open as a modal; narrow headers wrap the title and version while retaining the language and Help controls. The existing Help scroll shell is preserved. This patch still requires loaded reference/camera/capture/export verification; the following historical verification statement applies to the prior core release, not new device testing. It keeps the v1.0.0 capture and export flow while refreshing the camera surface to match the smartphone-first camera UI used by QR Reader. The core flow has been verified with real-camera testing, smartphone portrait/landscape checks, desktop checks, local-only runtime constraints, and export regression checks. Person pose matching remains a later feature.
+v1.2.0 combines stacked JPEG export with the refreshed reference and export UI. Automated checks cover source, checked-in root HTML and both generated standalone forms. Real-camera, touch, visual and browser-network tests remain separate release checks.
 
+- Reference selection is latest-attempt-wins; invalid replacements preserve the previous reference and result.
+- Camera startup, switching, capture encoding and wake-lock acquisition discard obsolete completions. Capture snapshots both images before encoding.
+- Release publishing runs on a main-branch version increase, builds and checks both HTML variants, then creates the version tag and release with SHA-256 checksums.
 
 ## v1.1.0 camera UI refresh
 

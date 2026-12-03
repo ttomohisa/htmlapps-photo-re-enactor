@@ -1,8 +1,27 @@
 # Changelog
 
-## Unreleased
+## [1.2.0] - 2026-12-03
+
+- Guard reference decoding, camera startup/switching, capture encoding and wake-lock acquisition against stale asynchronous completions. Preserve the previous result on invalid replacement.
+
+- Add main-branch automatic release publication with verified versioned HTML assets and SHA-256 checksums.
+
+- Simplify reference review and reorganize result exports into compact format-specific groups with contextual save actions; remove duplicate fixed mobile result buttons.
+
+- Remove the redundant reference heading and remaining STEP 5 label, place the mobile-only file fallback inside the picker, and fix the camera reset button's white-on-white styling.
+
+- Remove the hero heading and header version badge; use the shared About section with full MIT license, UTC build time, and a desktop footer with a GitHub link.
+
+- Redesign reference selection and review with a compact progress indicator, single primary action, responsive uncropped preview, and no duplicate mobile setup actions.
 
 - Clarify Japanese and English help by removing internal layout, implementation, and audit commentary while preserving usage guidance and cautions.
+
+- Add a session-only stacked comparison JPEG option with Before above After, alongside the unchanged side-by-side default.
+- Keep comparison JPEG and HTML exports tied to their click-time photo pair, filename, and metadata; discard stale completions after a reference or capture changes.
+- Add offline export regressions across source and generated release variants.
+
+- Fix dependency maintenance reports for empty or null dependency lists under PowerShell strict mode.
+- Run offline report regressions (empty, disabled, current, and update-policy cases) from the normal repository check.
 
 ## 1.1.4 - 2026-10-10
 
@@ -15,8 +34,6 @@
 - Normalize brand icon backgrounds to #16624f with exact 25% corner radii across SVG assets, header icons, and embedded favicons, preserving existing artwork.
 - Add focused brand representation regression checks.
 
-All notable changes to Photo Re-Enactor are documented here.
-
 ## 1.1.2 - 2026-10-09
 
 - Refresh the app header and embedded favicon with the supplied artwork; keep the SVG asset and generated standalone releases synchronized.
@@ -26,14 +43,6 @@ All notable changes to Photo Re-Enactor are documented here.
 - Normalize header EN / JA labels and localized language/Help tooltips and accessible names.
 - Keep the visible app version and release metadata synchronized; normalize existing Japanese local-processing badges without changing processing behavior.
 
-## Unreleased
-
-- Add a session-only stacked comparison JPEG option with Before above After, alongside the unchanged side-by-side default.
-- Keep comparison JPEG and HTML exports tied to their click-time photo pair, filename, and metadata; discard stale completions after a reference or capture changes.
-- Add offline export regressions across source and generated release variants.
-
-- Fix dependency maintenance reports for empty or null dependency lists under PowerShell strict mode.
-- Run offline report regressions (empty, disabled, current, and update-policy cases) from the normal repository check.
 
 ## 1.1.0 - 2026-09-02
 - Allow the capture-time Split divider to move fully from 0% to 100%.
