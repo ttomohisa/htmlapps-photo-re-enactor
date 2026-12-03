@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove the redundant reference heading and remaining STEP 5 label, place the mobile-only file fallback inside the picker, and fix the camera reset button's white-on-white styling.
+
 - Remove the hero heading and header version badge; use the shared About section with full MIT license, UTC build time, and a desktop footer with a GitHub link.
 
 - Redesign reference selection and review with a compact progress indicator, single primary action, responsive uncropped preview, and no duplicate mobile setup actions.

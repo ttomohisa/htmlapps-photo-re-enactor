@@ -129,7 +129,6 @@
     .drop-zone:hover, .drop-zone.is-dragging { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 55%, white); }
     .drop-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 16px; background: var(--accent-soft); color: var(--accent); }
     .drop-icon svg { width: 31px; height: 31px; }
-    .drop-title { margin: 0; font-size: 20px; letter-spacing: -.02em; }
     .drop-body { margin: 0; max-width: 540px; color: var(--muted); font-size: 13px; }
     .start-overview { display: grid; gap: 8px; margin: 0 auto 14px; }
 
@@ -142,8 +141,8 @@
 
     .format-note { color: var(--muted); font-size: 11px; }
     .file-fallback-button { display: none; }
-    @media (max-width: 767px), (pointer: coarse) and (max-height: 600px) {
-      .file-fallback-button { display: block; width: 100%; margin-top: 8px; padding: 10px; border: 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 650; min-height: 44px; cursor: pointer; }
+    @media (max-width: 767px), (pointer: coarse) and (max-width: 980px) and (max-height: 600px) {
+      .file-fallback-button { display: inline-flex; align-items: center; justify-content: center; width: auto; margin-top: 0; padding: 6px 14px; border: 0; background: transparent; color: var(--accent); font-size: 13px; font-weight: 650; min-height: 44px; cursor: pointer; }
     }
     .button {
       min-height: 42px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface);
@@ -168,7 +167,6 @@
     .reference-name { min-width: 0; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .reference-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
     .ready-actions { padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-    .step-label { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
     .ready-actions h3 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
     .ready-actions p { margin: 0; color: var(--muted); font-size: 13px; }
     .ready-actions .button.primary { width: 100%; min-height: 50px; font-size: 15px; }
@@ -361,7 +359,6 @@
       .page-intro { padding-inline: 5px; padding-bottom: 13px; }
       .start-card { padding: 10px; border-radius: 16px; }
       .drop-zone { min-height: 0; padding: 18px 12px; gap: 11px; }
-      .drop-title { font-size: 18px; }
       .start-flow { gap: 5px; }
       .start-flow-item { padding: 9px 7px; }
 
@@ -695,11 +692,13 @@
       body.camera-mode .overlay-settings input[type="range"] { accent-color: #fff; }
       body.camera-mode .switch-track { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.14); }
       body.camera-mode .switch-control input:checked + .switch-track { border-color: #fff; background: var(--accent); }
-      body.camera-mode .settings-actions .button {
+      body.camera-mode .settings-actions .button,
+      body.camera-mode .reset-overlay-field .button {
         border-color: rgba(255,255,255,.2);
         background: rgba(255,255,255,.08);
         color: #fff;
       }
+      body.camera-mode .reset-overlay-field .button:hover { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.45); color: #fff; }
       body.camera-mode .camera-stage .shoot-dock {
         position: absolute;
         top: auto;
@@ -793,7 +792,6 @@
     .drop-zone { min-height: 278px; padding: 30px 22px; gap: 14px; background: var(--surface); border: 1.5px dashed var(--line-strong); border-radius: 18px; }
     .drop-icon { width: 64px; height: 64px; background: var(--accent-soft); border-radius: 19px; }
     .drop-icon svg { width: 34px; height: 34px; }
-    .drop-title { font-size: 23px; line-height: 1.35; }
     .drop-body { margin-top: 5px; }
     .drop-zone .button.primary { min-height: 48px; min-width: 220px; padding-inline: 20px; }
     .format-note { font-size: 12px; }
@@ -820,7 +818,6 @@
       .ready-actions .button.primary { margin-top: 2px; }
       .preview-caption { padding: 9px 4px 2px; }
       .drop-zone { min-height: 240px; padding: 22px 15px; }
-      .drop-title { font-size: 20px; }
       .drop-zone .button.primary { width: min(100%, 320px); min-width: 0; }
     }
     @media (max-width: 767px), (pointer: coarse) {
@@ -907,22 +904,19 @@
       </ol>
     </section>
 
-    <section id="emptyScreen" class="start-card" aria-labelledby="chooseTitle">
+    <section id="emptyScreen" class="start-card" aria-labelledby="chooseButton">
       <div class="drop-zone" id="dropZone" >
         <div class="drop-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="15" height="12" rx="2"/><circle cx="8" cy="7.5" r="1.3"/><path d="m4 13 4-3 3 3 2-2 4.5 4M16 18h6m-3-3v6"/></svg>
         </div>
-        <div>
-          <h3 class="drop-title" id="chooseTitle" data-i18n="chooseTitle">元写真を選ぶ</h3>
-          <p class="drop-body" id="dropDescription" data-i18n="chooseBody">写真をここにドロップするか、選択してください。</p>
-        </div>
+        <p class="drop-body" id="dropDescription" data-i18n="chooseBody">写真をここにドロップするか、選択してください。</p>
         <button class="button primary" id="chooseButton" type="button" aria-describedby="referenceFormats">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6l2 2h8v9H4z"/><path d="M12 12v4m-2-2h4"/></svg>
           <span data-i18n="chooseButton">元写真を選ぶ</span>
         </button>
+        <button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
         <span class="format-note" id="referenceFormats" data-i18n="formats">JPEG / PNG / WebP · 最大50 MB</span>
       </div>
-      <button class="file-fallback-button" id="fileFallbackButton" type="button" data-i18n="fileFallback">ファイルから選択</button>
       <input id="fileFallbackInput" type="file" hidden>
     </section>
 
@@ -1112,7 +1106,6 @@
         <p class="compare-drag-hint" id="compareDragHint" data-i18n="compareDragHint">画像上のハンドルを左右に動かして比較できます。</p>
       </article>
       <aside class="card result-actions">
-        <span class="step-label" data-i18n="step5">STEP 5</span>
         <h3 data-i18n="saveTitle">撮影した写真を保存</h3>
         <p data-i18n="saveBody">写真は自動保存されません。必要な写真だけ端末へ保存してください。</p>
         <label class="export-field" for="outputFilename">
@@ -1336,12 +1329,12 @@ SOFTWARE.</pre>
       const translations = {
         ja: {
           brandMeta: '写真を重ねて構図を合わせる · 完全ローカル処理', introBody: '昔の写真やBefore写真をカメラ映像へ重ねて、できるだけ同じ構図で撮影できます。', localBadge: '完全ローカル処理',
-          chooseTitle: '元写真を選ぶ', chooseBody: '写真をここにドロップするか、選択してください。', chooseButton: '元写真を選ぶ', fileFallback: 'ファイルから選択', formats: 'JPEG / PNG / WebP · 最大50 MB', startFlowLabel: '撮影の流れ', startFlow1Title: '元写真', startFlow2Title: '撮影', startFlow3Title: '比較・保存', mobileActions: '主な操作',
+          chooseBody: '写真をここにドロップするか、選択してください。', chooseButton: '元写真を選ぶ', fileFallback: 'ファイルから選択', formats: 'JPEG / PNG / WebP · 最大50 MB', startFlowLabel: '撮影の流れ', startFlow1Title: '元写真', startFlow2Title: '撮影', startFlow3Title: '比較・保存', mobileActions: '主な操作',
           readyTitle: 'この写真を重ねて撮影', readyBody: 'カメラ映像に元写真を重ねて構図を合わせます。', startCamera: '撮影を開始', startingCamera: 'カメラを準備中…', changeReference: '別の写真を選ぶ', permissionNote: '撮影を開始するとカメラの使用許可を求めます。映像は端末内で処理します。', details: '詳細',
           backToReference: '元写真へ戻る', cameraHint: 'ガイドに合わせてカメラを動かします', gestureHint: '必要なら元写真も手動調整できます', manualAdjust: '元写真を手動調整', manualAdjustHint: '必要なときだけONにしてドラッグ・ピンチします', manualAdjustActive: '元写真を調整中', manualAdjustActiveSub: '調整後にOFFにすると構図ガイドを再開します', adjustOverlay: '重ね方を調整', overlayMode: '表示モード', overlayModeGhostHint: '元写真を半透明で重ねます', overlayModeOutlineHint: '元写真の主な輪郭だけを表示します', overlayModeBlinkHint: '元写真とライブ映像をゆっくり交互に表示します', overlayModeBlinkReducedHint: '動きを減らす設定が有効なため、点滅を停止しています', overlayModeSplitHint: '元写真とライブ映像を境界で見比べます', splitPosition: '境界位置', opacity: '透明度', scale: '元写真の大きさ', rotation: '元写真の傾き', resetOverlay: '位置をリセット', switchCamera: 'カメラ切替', takePhoto: '撮影',
           guideToggle: '構図ガイド', guideToggleHint: '元写真とのずれを目安として案内します', guideCaution: '一致度は構図の近さの目安です', guidePreparing: '構図を確認しています…', guidePreparingShort: '構図を確認中…', guideOff: '構図ガイドはOFFです', guideUnavailable: '自動で構図を確認できません', guideUnavailableSub: '重ね表示を使って手動で合わせられます', guideClose: 'ほぼ同じ構図です', guideLeft: 'カメラを少し左へ', guideRight: 'カメラを少し右へ', guideUp: 'カメラを少し上へ', guideDown: 'カメラを少し下へ', guideCloser: '少し近づいてください', guideFarther: '少し離れてください', guideTiltLeft: 'カメラを左へ傾けてください', guideTiltRight: 'カメラを右へ傾けてください', guideScore: '構図の一致 {score}%',
           timerLabel: '撮影タイマー', timerOff: 'タイマー OFF', timerSeconds: '{seconds}秒', cancelTimer: 'タイマーをキャンセル', timerCancelled: 'タイマーをキャンセルしました',
-          resultDisplayMode: '比較表示', retakeConfirmTitle: '撮り直しますか？', retakeConfirmBody: '撮影画面へ戻ります。現在の結果は次の撮影が完了するまで保持します。', downloadBefore: '元写真を保存', downloadAfter: '撮影した写真を保存', resultTitle: '撮影できました', resultBody: '画像上の境界を動かして元写真と撮影した写真を比較できます。', compareSlider: 'Before / After比較', compareDragHint: '画像上のハンドルを左右に動かして比較できます。', step5: 'STEP 5', saveTitle: '撮影結果を保存', saveBody: '写真は自動保存されません。必要な形式だけ端末へ保存してください。', outputFilename: '出力ファイル名', outputFilenameHint: '拡張子は保存形式に応じて自動で付きます', savePhoto: '撮影した写真を保存', saveCompareImage: '比較画像を保存', comparisonLayout: '比較JPEGの配置', comparisonLayoutSideBySide: '左右', comparisonLayoutStacked: '上下（上がBefore、下がAfter）', saveCompareHtml: '比較HTMLを保存', comparisonComment: '比較HTMLのコメント（任意）', comparisonCommentPlaceholder: '例：リフォーム後 2026年9月', retake: '撮り直す', newReference: '別の元写真にする', comparisonSaved: '比較画像を保存しました', htmlSaved: '比較HTMLを保存しました',
+          resultDisplayMode: '比較表示', retakeConfirmTitle: '撮り直しますか？', retakeConfirmBody: '撮影画面へ戻ります。現在の結果は次の撮影が完了するまで保持します。', downloadBefore: '元写真を保存', downloadAfter: '撮影した写真を保存', resultTitle: '撮影できました', resultBody: '画像上の境界を動かして元写真と撮影した写真を比較できます。', compareSlider: 'Before / After比較', compareDragHint: '画像上のハンドルを左右に動かして比較できます。', saveTitle: '撮影結果を保存', saveBody: '写真は自動保存されません。必要な形式だけ端末へ保存してください。', outputFilename: '出力ファイル名', outputFilenameHint: '拡張子は保存形式に応じて自動で付きます', savePhoto: '撮影した写真を保存', saveCompareImage: '比較画像を保存', comparisonLayout: '比較JPEGの配置', comparisonLayoutSideBySide: '左右', comparisonLayoutStacked: '上下（上がBefore、下がAfter）', saveCompareHtml: '比較HTMLを保存', comparisonComment: '比較HTMLのコメント（任意）', comparisonCommentPlaceholder: '例：リフォーム後 2026年9月', retake: '撮り直す', newReference: '別の元写真にする', comparisonSaved: '比較画像を保存しました', htmlSaved: '比較HTMLを保存しました',
           exportHtmlTitle: '比較HTMLを保存しますか？', exportHtmlPrivacy: '比較HTMLには元写真と撮影した写真の両方を埋め込みます。このHTMLを誰かへ送ると、写真も相手へ渡ります。', exportHtmlOffline: 'HTMLは外部通信なしで単体表示できます。', cancel: 'キャンセル',
           buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: 'ライセンス', builtAt: '生成日時', licenseTextTitle: 'ライセンス全文',
           helpTitle: '使い方と注意事項', close: '閉じる', helpBasicsTitle: '基本操作', helpStep1: '同じ構図で撮り直したい元写真を選びます。この時点ではカメラを起動しません。', helpStep2: '元写真を確認して「撮影を開始」を押します。Ghost / Outline / Blink / Splitから見やすい重ね方を選べます。', helpStep3: '構図ガイドが使える場面では、左右・上下・距離・傾きのうち現在もっとも大きいずれを1つ案内します。ガイドをOFFにして手動だけでも撮影できます。', helpStep4: '必要ならタイマーを使って撮影します。撮影後は写真・比較JPEG・比較HTMLを保存できます。比較JPEGの配置は左右または上下（上がBefore、下がAfter）から選べます。', helpExportSnapshot: '比較保存は操作時点の写真と設定を使います。保存中に別の元写真や新しい撮影結果へ変わると中止します。配置は再読み込みで左右に戻ります。', helpPrivacyTitle: 'プライバシー', helpPrivacyBody: '元写真、カメラ映像、撮影画像はブラウザ内だけで処理します。このアプリから外部サーバーへ送信せず、写真をブラウザ内へ自動保存もしません。', helpNotesTitle: '注意事項', helpNoteCamera: 'カメラはブラウザのセキュリティ制約により、HTTPSまたはlocalhostでの利用が基本です。単一HTMLを直接開いた場合はカメラを利用できないことがあります。', helpNoteManual: '自動ガイドは画像の特徴が少ない場面、暗所、ぼけ、大きく変化した場面などでは利用できないことがあります。その場合も重ね表示で手動撮影できます。', helpNoteSave: '構図の一致は写真品質の評価ではなく、元写真との構図の近さの目安です。撮影をブロックする条件には使いません。',  helpOffline: '実行時の外部通信はありません。写真とカメラ映像は完全ローカル処理です。',
@@ -1349,12 +1342,12 @@ SOFTWARE.</pre>
         },
         en: {
           brandMeta: 'Reference overlay · Fully local processing', introBody: 'Overlay an old or Before photo on the live camera and line up the scene before taking a new photo.', localBadge: 'Fully local processing',
-          chooseTitle: 'Choose a reference photo', chooseBody: 'Drop a photo here or choose one from your device.', chooseButton: 'Choose reference photo', fileFallback: 'Choose from files', formats: 'JPEG / PNG / WebP · up to 50 MB', startFlowLabel: 'Capture flow', startFlow1Title: 'Reference', startFlow2Title: 'Shoot', startFlow3Title: 'Compare & save', mobileActions: 'Main actions',
+          chooseBody: 'Drop a photo here or choose one from your device.', chooseButton: 'Choose reference photo', fileFallback: 'Choose from files', formats: 'JPEG / PNG / WebP · up to 50 MB', startFlowLabel: 'Capture flow', startFlow1Title: 'Reference', startFlow2Title: 'Shoot', startFlow3Title: 'Compare & save', mobileActions: 'Main actions',
           readyTitle: 'Shoot with this photo', readyBody: 'Line up the scene with this photo over the live camera view.', startCamera: 'Start shooting', startingCamera: 'Starting camera…', changeReference: 'Choose another photo', permissionNote: 'Camera access is requested when you start shooting. Video stays on your device.', details: 'Details',
           backToReference: 'Back to reference', cameraHint: 'Move the camera to follow the composition guide', gestureHint: 'You can manually adjust the reference if needed', manualAdjust: 'Adjust reference manually', manualAdjustHint: 'Turn this on only when you need to drag or pinch the reference', manualAdjustActive: 'Adjusting reference', manualAdjustActiveSub: 'Turn this off to resume composition guidance', adjustOverlay: 'Adjust overlay', overlayMode: 'Overlay mode', overlayModeGhostHint: 'Shows the reference as a transparent overlay', overlayModeOutlineHint: 'Shows the main reference edges only', overlayModeBlinkHint: 'Slowly alternates the reference and live view', overlayModeBlinkReducedHint: 'Blink is paused because reduced-motion is enabled', overlayModeSplitHint: 'Compares the reference and live view across a movable boundary', splitPosition: 'Split position', opacity: 'Opacity', scale: 'Reference size', rotation: 'Reference tilt', resetOverlay: 'Reset position', switchCamera: 'Switch camera', takePhoto: 'Take photo',
           guideToggle: 'Composition guide', guideToggleHint: 'Uses the reference to suggest the largest current offset', guideCaution: 'The match score is only a composition estimate', guidePreparing: 'Checking composition…', guidePreparingShort: 'Checking…', guideOff: 'Composition guide is off', guideUnavailable: 'Automatic composition check is unavailable', guideUnavailableSub: 'You can still line up the scene with the overlay', guideClose: 'Composition looks very close', guideLeft: 'Move the camera a little to the left', guideRight: 'Move the camera a little to the right', guideUp: 'Move the camera a little up', guideDown: 'Move the camera a little down', guideCloser: 'Move a little closer', guideFarther: 'Move a little farther away', guideTiltLeft: 'Tilt the camera a little to the left', guideTiltRight: 'Tilt the camera a little to the right', guideScore: 'Composition match {score}%',
           timerLabel: 'Capture timer', timerOff: 'Timer OFF', timerSeconds: '{seconds}s', cancelTimer: 'Cancel timer', timerCancelled: 'Timer cancelled',
-          resultDisplayMode: 'Comparison view', retakeConfirmTitle: 'Retake this photo?', retakeConfirmBody: 'Return to the camera. The current result is kept until a new capture finishes.', downloadBefore: 'Download Before', downloadAfter: 'Download After', resultTitle: 'Photo captured', resultBody: 'Drag the divider on the image to compare the reference with the captured photo.', compareSlider: 'Before / After comparison', compareDragHint: 'Drag the handle on the image left or right to compare.', step5: 'STEP 5', saveTitle: 'Save capture results', saveBody: 'Nothing is saved automatically. Save only the formats you want to keep.', outputFilename: 'Output filename', outputFilenameHint: 'The extension is added automatically for each format', savePhoto: 'Save captured photo', saveCompareImage: 'Save comparison image', comparisonLayout: 'Comparison JPEG layout', comparisonLayoutSideBySide: 'Side by side', comparisonLayoutStacked: 'Stacked (Before above After)', saveCompareHtml: 'Save comparison HTML', comparisonComment: 'Comparison HTML comment (optional)', comparisonCommentPlaceholder: 'e.g. After renovation · Sep 2026', retake: 'Retake', newReference: 'Use another reference', comparisonSaved: 'Comparison image saved', htmlSaved: 'Comparison HTML saved',
+          resultDisplayMode: 'Comparison view', retakeConfirmTitle: 'Retake this photo?', retakeConfirmBody: 'Return to the camera. The current result is kept until a new capture finishes.', downloadBefore: 'Download Before', downloadAfter: 'Download After', resultTitle: 'Photo captured', resultBody: 'Drag the divider on the image to compare the reference with the captured photo.', compareSlider: 'Before / After comparison', compareDragHint: 'Drag the handle on the image left or right to compare.', saveTitle: 'Save capture results', saveBody: 'Nothing is saved automatically. Save only the formats you want to keep.', outputFilename: 'Output filename', outputFilenameHint: 'The extension is added automatically for each format', savePhoto: 'Save captured photo', saveCompareImage: 'Save comparison image', comparisonLayout: 'Comparison JPEG layout', comparisonLayoutSideBySide: 'Side by side', comparisonLayoutStacked: 'Stacked (Before above After)', saveCompareHtml: 'Save comparison HTML', comparisonComment: 'Comparison HTML comment (optional)', comparisonCommentPlaceholder: 'e.g. After renovation · Sep 2026', retake: 'Retake', newReference: 'Use another reference', comparisonSaved: 'Comparison image saved', htmlSaved: 'Comparison HTML saved',
           exportHtmlTitle: 'Save comparison HTML?', exportHtmlPrivacy: 'The comparison HTML embeds both the reference and captured photo. Sharing the HTML also shares those photos.', exportHtmlOffline: 'The HTML opens by itself without external network access.', cancel: 'Cancel',
           buildInfo: 'About this app', appVersion: 'Version', appLicense: 'License', builtAt: 'Built at', licenseTextTitle: 'Full license text',
           helpTitle: 'How to use & notes', close: 'Close', helpBasicsTitle: 'Basics', helpStep1: 'Choose the reference photo you want to recreate. The camera does not start yet.', helpStep2: 'Review the reference and press Start shooting. Choose Ghost, Outline, Blink, or Split depending on which view is easiest to line up.', helpStep3: 'When automatic guidance is available, it shows the single largest offset among left/right, up/down, distance, and tilt. You can turn the guide off and shoot manually at any time.', helpStep4: 'Use a timer if needed, then take the photo. Save the captured photo, a comparison JPEG, or comparison HTML. Choose Side by side or Stacked (Before above After) for the JPEG layout.', helpExportSnapshot: 'Comparison exports use the photos and settings from when you start saving. Replacing the reference or captured result cancels an unfinished export. The JPEG layout resets to Side by side on reload.', helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Reference photos, camera video, and captured photos are processed only in the browser. This app does not send them to an external server or automatically store photos in browser storage.', helpNotesTitle: 'Notes', helpNoteCamera: 'Browser security rules normally require HTTPS or localhost for camera access. Camera capture may be unavailable when the standalone HTML is opened directly.', helpNoteManual: 'Automatic guidance may be unavailable for low-detail scenes, darkness, blur, or scenes that have changed substantially. Manual overlay shooting remains available.', helpNoteSave: 'The composition match is only an estimate of similarity to the reference composition, not a photo quality score, and it never blocks capture.',  helpOffline: 'There are no runtime network connections. Photos and camera video are processed fully locally.',

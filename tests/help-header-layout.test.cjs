@@ -67,3 +67,17 @@ test('About and footer follow the shared layout and keep build details and licen
   assert.match(html, /href="https:\/\/github\.com\/ttomohisa\/htmlapps-photo-re-enactor"/);
   assert.match(css, /footer\s*\{\s*display:\s*none;/);
 });
+
+test('setup has no duplicate heading or obsolete step label and fallback is inside drop area', () => {
+  assert.doesNotMatch(html, /id="chooseTitle"|data-i18n="step5"|STEP 5/);
+  const drop = html.match(/id="dropZone"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+  assert.match(drop, /id="chooseButton"[\s\S]*id="fileFallbackButton"[\s\S]*id="referenceFormats"[\s\S]*<\/div>\s*<input id="fileFallbackInput"/);
+  assert.match(css, /\.file-fallback-button\s*\{\s*display:\s*none;/);
+  assert.match(css, /@media \(max-width: 767px\), \(pointer: coarse\) and \(max-width: 980px\) and \(max-height: 600px\)\s*\{\s*\.file-fallback-button\s*\{\s*display:\s*inline-flex/);
+});
+test('mobile camera reset button has readable foreground and translucent background', () => {
+  const reset = rule('body.camera-mode .reset-overlay-field .button');
+  assert.match(reset, /background:\s*rgba\(255,255,255,\.08\)/);
+  assert.match(reset, /color:\s*#fff/);
+  assert.match(html, /id="resetOverlayButton"/);
+});
