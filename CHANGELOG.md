@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## [1.2.0] - 2026-12-03
 
 - Guard reference decoding, camera startup/switching, capture encoding and wake-lock acquisition against stale asynchronous completions. Preserve the previous result on invalid replacement.

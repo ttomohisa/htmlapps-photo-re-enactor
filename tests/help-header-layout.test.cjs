@@ -58,10 +58,10 @@ test('reference setup uses native file selection and a single mobile action surf
 
 test('About and footer follow the shared layout and keep build details and license', () => {
   assert.doesNotMatch(html, /id="introTitle"|data-i18n="introTitle"/);
-  assert.match(html, /<details class="build-details">/);
+  assert.match(html, /<details data-bk-about class="build-details">/);
   assert.match(html, /id="buildVersion"/);
   assert.match(html, /id="builtAt"/);
-  assert.match(html, /<pre class="license-text" id="appLicenseText">MIT License/);
+  assert.match(html, /<pre class="license-text" id="appLicenseText">(?:MIT License|<!--BK:ORIGINAL-->)/);
   assert.match(html, /class="footer-inner"/);
   assert.match(html, /id="footerVersion"/);
   assert.match(html, /href="https:\/\/github\.com\/ttomohisa\/htmlapps-photo-re-enactor"/);
@@ -93,4 +93,13 @@ test('result exports group their settings before the corresponding save action',
   assert.match(result, /id="saveCompareImageButton"[^>]*data-i18n-aria-label="saveCompareImage"/);
   assert.match(result, /id="saveCompareHtmlButton"[^>]*data-i18n-aria-label="saveCompareHtml"/);
   assert.match(result, /class="result-secondary-actions"/);
+});
+
+test('the footer identifies the main license', () => {
+  const dir = require('node:path').join(__dirname, '..');
+  const read = f => require('node:fs').readFileSync(require('node:path').join(dir,f), 'utf8');
+  assert.equal(JSON.parse(read('src/app-info.json')).license, 'MIT License');
+  const footer = read('src/index.template.html').match(/<footer\b[\s\S]*?<\/footer>/)[0];
+  assert.ok(footer.includes('<!--BK:LICENSE-->') || footer.includes('MIT License'));
+  assert.ok(read('LICENSE').includes('MIT License'));
 });
