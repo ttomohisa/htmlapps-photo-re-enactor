@@ -84,7 +84,7 @@ test('mobile camera reset button has readable foreground and translucent backgro
 
 test('result exports group their settings before the corresponding save action', () => {
   assert.doesNotMatch(html, /permissionNote|id="mobile(?:FlowBar|RetakeButton|SavePhotoButton)"/);
-  const result = html.match(/<aside class="card result-actions">([\s\S]*?)<\/aside>/)?.[1] || '';
+  const result = html.match(/<div role="group" class="card result-actions" aria-labelledby="saveTitleGroupTitle">([\s\S]*?)<\/section>\s*<input id="fileInput"/)?.[1] || '';
   for (const id of ['savePhotoButton', 'saveCompareImageButton', 'saveCompareHtmlButton', 'retakeButton', 'newReferenceFromResultButton']) {
     assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, id);
   }
