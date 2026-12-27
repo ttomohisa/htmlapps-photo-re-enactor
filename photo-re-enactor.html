@@ -165,7 +165,7 @@
     .reference-name { min-width: 0; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .reference-meta { color: var(--muted); font-size: 11px; white-space: nowrap; }
     .ready-actions { padding: 22px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-    .ready-actions h3 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+    .ready-actions h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
     .ready-actions p { margin: 0; color: var(--muted); font-size: 13px; }
     .ready-actions .button.primary { width: 100%; min-height: 50px; font-size: 15px; }
     .error-box { display: none; padding: 12px 13px; border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--line)); border-radius: 12px; background: #fff4f2; color: #6e201b; font-size: 12px; }
@@ -269,7 +269,7 @@
     .result-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .55fr); gap: 18px; }
     .compare-card { padding: 14px; min-width: 0; }
     .compare-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 10px; }
-    .compare-head h3 { margin: 0; font-size: 17px; }
+    .compare-head h2 { margin: 0; font-size: 17px; }
     .compare-head p { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
     .compare-frame {
       --compare-pos: 50%; --result-ratio: 4 / 3;
@@ -294,7 +294,7 @@
     .compare-frame.mode-blink .compare-divider, .compare-frame.mode-blink .compare-handle { display: none; }
     .compare-frame.mode-blink.is-blink-after .compare-before { visibility: hidden; }
     .result-actions { padding: 20px; display: flex; flex-direction: column; gap: 14px; align-self: start; }
-    .result-actions h3 { margin: 0; font-size: 20px; }
+    .result-actions h2 { margin: 0; font-size: 20px; }
     .result-actions p { margin: 0; color: var(--muted); font-size: 12px; }
     .export-field { display: grid; gap: 6px; }
     .comparison-layout { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); color: var(--text); font: inherit; }
@@ -779,7 +779,7 @@
     .reference-name { font-size: 14px; white-space: normal; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .reference-meta { font-size: 12px; white-space: normal; }
     .ready-grid .ready-actions { min-width: 0; border: 0; box-shadow: none; padding: 24px clamp(16px, 3vw, 32px); gap: 12px; background: transparent; }
-    .ready-actions h3 { font-size: 23px; line-height: 1.3; }
+    .ready-actions h2 { font-size: 23px; line-height: 1.3; }
     .ready-actions .button.primary { min-height: 52px; margin-top: 4px; }
     .ready-actions #changeReferenceButton { align-self: center; min-height: 44px; }
     @media (max-width: 760px) {
@@ -789,7 +789,7 @@
       .ready-grid { grid-template-columns: minmax(0, 1fr); padding: 10px; }
       .reference-preview-wrap { height: clamp(145px, 40vh, 330px); height: clamp(145px, 40svh, 330px); }
       .ready-grid .ready-actions { padding: 14px 5px 5px; gap: 8px; }
-      .ready-actions h3 { font-size: 19px; }
+      .ready-actions h2 { font-size: 19px; }
       .ready-actions .button.primary { margin-top: 2px; }
       .preview-caption { padding: 9px 4px 2px; }
       .drop-zone { min-height: 240px; padding: 22px 15px; }
@@ -839,7 +839,7 @@
 
     /* Each export has its own settings and action; no duplicated fixed result toolbar. */
     .result-actions { gap: 12px; min-width: 0; }
-    .result-actions h3 { font-size: 19px; line-height: 1.35; }
+    .result-actions h2 { font-size: 19px; line-height: 1.35; }
     .result-actions .export-actions { display: grid; gap: 0; }
     .result-actions .save-main { min-height: 48px; border-radius: 10px; font-size: 14px; }
     .export-option { min-width: 0; display: grid; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
@@ -1022,8 +1022,8 @@
           <div class="reference-meta" id="referenceMeta"></div>
         </div>
       </article>
-      <aside class="card ready-actions">
-        <h3 id="readyTitle" data-i18n="readyTitle">この写真を重ねて撮影</h3>
+      <div role="group" class="card ready-actions" aria-labelledby="readyTitle">
+        <h2 id="readyTitle" data-i18n="readyTitle">この写真を重ねて撮影</h2>
         <p data-i18n="readyBody">カメラ映像に元写真を重ねて構図を合わせます。</p>
         <div class="error-box" id="cameraError" role="alert">
           <strong id="cameraErrorTitle"></strong>
@@ -1038,7 +1038,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v13H3z"/><path d="m5 16 4-4 3 3 2-2 5 4"/></svg>
           <span data-i18n="changeReference">別の写真を選ぶ</span>
         </button>
-      </aside>
+      </div>
     </section>
 
     <section id="cameraScreen" class="camera-card" hidden aria-labelledby="cameraTitle">
@@ -1178,7 +1178,7 @@
     <section id="resultScreen" class="result-grid" hidden aria-labelledby="resultTitle">
       <article class="card compare-card">
         <div class="compare-head">
-          <div><h3 id="resultTitle" data-i18n="resultTitle">撮影できました</h3><p data-i18n="resultBody">画像上の境界を動かして元写真と撮影した写真を比較できます。</p></div>
+          <div><h2 id="resultTitle" data-i18n="resultTitle">撮影できました</h2><p data-i18n="resultBody">画像上の境界を動かして元写真と撮影した写真を比較できます。</p></div>
         </div>
         <div class="result-mode-bar" role="group" data-i18n-aria-label="resultDisplayMode" aria-label="比較表示">
           <button class="result-mode-button" type="button" data-result-mode="split" aria-pressed="true">Split</button>
@@ -1195,8 +1195,8 @@
         </div>
         <p class="compare-drag-hint" id="compareDragHint" data-i18n="compareDragHint">画像上のハンドルを左右に動かして比較できます。</p>
       </article>
-      <aside class="card result-actions">
-        <h3 data-i18n="saveTitle">撮影した写真を保存</h3>
+      <div role="group" class="card result-actions" aria-labelledby="saveTitleGroupTitle">
+        <h2 data-i18n="saveTitle" id="saveTitleGroupTitle">撮影した写真を保存</h2>
         <p data-i18n="saveBody">写真は自動保存されません。必要な写真だけ端末へ保存してください。</p>
         <label class="export-field" for="outputFilename">
           <span class="export-label" data-i18n="outputFilename">出力ファイル名</span>
@@ -1239,7 +1239,7 @@
         </button>
           <button class="button quiet" id="newReferenceFromResultButton" type="button" data-i18n="newReference">別の元写真にする</button>
         </div>
-      </aside>
+      </div>
     </section>
 
     <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
@@ -1251,7 +1251,7 @@
     <!-- APP:END -->
   </main>
 
-  <footer data-bk-footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.2.0</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-photo-re-enactor" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
+  <footer data-bk-footer><div class="footer-inner"><div class="footer-meta"><span id="footerVersion">v1.2.1</span><span aria-hidden="true">·</span><span><span data-bk-ja>アプリ本体</span><span data-bk-en>App license</span> MIT License</span></div><a class="footer-link" href="https://github.com/ttomohisa/htmlapps-photo-re-enactor" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82a9.6 9.6 0 0 1 2.5.34c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>GitHub</a></div></footer>
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite" aria-atomic="true">
     <span class="app-toast-message" id="appToastMessage"></span>
@@ -1319,7 +1319,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </details>
-        <div data-bk-info data-name="Photo Re-Enactor" data-version="1.2.0" data-built="2026-12-25 08:26 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Photo Re-Enactor" data-version="1.2.1" data-built="2026-12-27 14:00 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-photo-re-enactor" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-photo-re-enactor</a></div>
           <div class="bk-actions">
@@ -1363,8 +1363,8 @@ SOFTWARE.</pre>
     (() => {
       'use strict';
 
-      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Photo Re-Enactor","nameJa":"同じ構図で撮る","slug":"photo-re-enactor","version":"1.2.0","description":"Use a reference photo as a ghost overlay to retake a scene from nearly the same composition, entirely in the browser.","descriptionJa":"元写真をカメラ映像へ重ね、できるだけ同じ構図で撮り直すためのブラウザツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-photo-re-enactor"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":8,"selfExtractWarningMb":4}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.2","generatedAtUtc":"2026-12-25T08:26:26.4067476Z","app":{"name":"Photo Re-Enactor","slug":"photo-re-enactor","version":"1.2.0"},"dependencies":[]};
+      const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Photo Re-Enactor","nameJa":"同じ構図で撮る","slug":"photo-re-enactor","version":"1.2.1","description":"Use a reference photo as a ghost overlay to retake a scene from nearly the same composition, entirely in the browser.","descriptionJa":"元写真をカメラ映像へ重ね、できるだけ同じ構図で撮り直すためのブラウザツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-photo-re-enactor"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":8,"selfExtractWarningMb":4}}};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.2","generatedAtUtc":"2026-12-27T14:00:56.9980307Z","app":{"name":"Photo Re-Enactor","slug":"photo-re-enactor","version":"1.2.1"},"dependencies":[]};
       // Asset payloads are Base64 exactly once. The JSON bundle itself is embedded directly.
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
