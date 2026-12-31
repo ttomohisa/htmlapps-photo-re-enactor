@@ -3,7 +3,7 @@
 ## 1. Product identity
 
 - **Name:** Photo Re-Enactor / 同じ構図で撮る
-- **Version:** v1.2.0
+- **Version:** v1.2.1
 - **Purpose:** Use a previous or Before photo as a ghost overlay while photographing the same scene again.
 - **Primary environment:** Smartphone camera, with desktop support.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
@@ -39,10 +39,11 @@ v1.0.0 completes the first release scope: reference-photo overlay shooting, manu
 - Request a screen wake lock while the camera is active when supported, release it when the camera stops or the page is hidden, and reacquire it when appropriate.
 - Use short vibration feedback after capture when supported; lack of vibration support must not change the capture flow.
 - Estimate horizontal, vertical, scale, and rotation offsets locally in a Worker; hide the score when comparison is unreliable.
-- Automatic guidance must never block capture.
-- Provide OFF / 3 / 5 / 10 second timer with cancellation.
+- Automatic guidance must never block capture, even if the Worker or analysis canvas cannot start. The camera hint follows the active, manual, off, or unavailable state in both languages.
+- Provide OFF / 3 / 5 / 10 second timer choices and a visible cancel button throughout the countdown. Cancelling keeps the selected delay and returns focus to the shutter.
 - Save results only after explicit user action, including captured JPEG, comparison JPEG, and standalone comparison HTML.
-- Output JPEG filenames are editable before saving; invalid filename characters are sanitized and `.jpg` is added automatically.
+- All exports share an editable filename. Replace unsafe characters, strip trailing spaces, dots, hyphens and common image or HTML extensions, and fall back to the date-based default for an empty name. Append the chosen format's suffix and extension once.
+- Show localized recovery steps for camera errors and format-specific comparison export failures. The comparison HTML confirmation can be dismissed by its close button, Cancel, Escape or a backdrop click without saving.
 - UI is Japanese / English without reloading.
 - No image persistence in LocalStorage / IndexedDB. Only the language preference may be stored.
 
@@ -75,7 +76,8 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 - The camera stage uses `object-fit: cover`.
 - Capture uses the live video's intrinsic dimensions and crops the source to the current stage aspect ratio.
 - The reference overlay also uses cover-fit, then applies translation / scale / rotation around the stage center.
-- Result Before rendering reproduces the same cover-fit and user transform on an offscreen canvas.
+- The guide and result Before use the same cropped, translated, scaled and rotated reference. Use the stage aspect ratio for both media crops, including tall and wide screens.
+- Rebuild the guide after size or tilt slider input, reset, stage resize and the end of manual adjustment. Pause during manual adjustment and discard analysis results for an older alignment.
 - Transform translation is stored as percentages of stage width/height so resize changes are less destructive.
 
 ## 8. Accessibility and mobile UX
@@ -84,7 +86,7 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 - Keep the introductory description without a hero heading or header version badge. Help includes a collapsed About this app section with version, MIT license, UTC build timestamp and full license text. The desktop footer shows version, MIT License and a GitHub link; the footer is hidden on smartphones.
 - Reference selection and review share a compact three-step indicator with the current step marked. Keep a single primary action per setup screen, desktop drop support, and the mobile file-picker fallback. The review shows the entire uncropped reference, metadata, camera-start and replace controls, and error messaging without a duplicate fixed mobile bar. Camera permission and privacy explanations remain in Help.
 - In the result panel, keep a single captured-photo save action, group JPEG layout and HTML comment with their respective save actions, and group retake and new-reference actions separately. Do not duplicate result controls in a fixed mobile toolbar.
-- The live preview remains adjacent to its overlay controls.
+- Keep overlay controls beside the desktop preview so that adjusting size and tilt does not require scrolling the preview out of view.
 - The smartphone action dock respects safe-area insets and keeps a large central shutter target.
 - Buttons use SVG icons and visible text where meaning could otherwise be ambiguous.
 - Visible keyboard focus, ARIA labels/status, Escape-close dialogs, and reduced-motion support are required.
@@ -107,12 +109,13 @@ The application HTML itself can open through `file://`, but camera APIs may be u
 - Choosing a different reference clears stale captures and revokes obsolete Blob URLs.
 - Camera tracks are stopped on result, source replacement, and page exit.
 - Japanese and English fit at 360 px without horizontal scrolling.
+- At 360 × 740 and in short landscape views, every timer choice and the cancel button must be visible and tappable without interference from the guide, settings or dock. Desktop timer controls must also remain keyboard accessible.
 - `dist/index.html` has no external runtime assets and retains `connect-src 'none'`.
 - Source retains the template's embedded-asset API including `bytesAsync` / `blobUrlAsync`, editable `outputFilename`, and `window.AppToast` contract.
 
 ## 11. Release status
 
-v1.2.0 combines stacked JPEG export with the refreshed reference and export UI. Automated checks cover source, checked-in root HTML and both generated standalone forms. Real-camera, touch, visual and browser-network tests remain separate release checks.
+v1.2.1 includes accessible capture and save controls, offline app information and stacked JPEG export. Automated checks cover source, checked-in root HTML and both generated standalone forms. Real-camera, touch, visual and browser-network tests remain separate release checks.
 
 - Reference selection is latest-attempt-wins; invalid replacements preserve the previous reference and result.
 - Camera startup, switching, capture encoding and wake-lock acquisition discard obsolete completions. Capture snapshots both images before encoding.

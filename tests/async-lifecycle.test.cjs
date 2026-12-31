@@ -24,7 +24,7 @@ function harness() {
     requestCameraStream(){const d=deferred();cameraRequests.push(d);return d.promise;},navigator:{mediaDevices:{enumerateDevices:async()=>[]}},
     requestScreenWakeLock(){},setManualAdjust(){},renderOverlayMode(){},syncCaptureControls(){},showCameraError:e=>errors.push(e),cameraErrorKey:()=> 'cameraGeneric',startGuideLoop(){},AppToast:{show(){}},setTimeout,clearTimeout};
   vm.createContext(context);
-  vm.runInContext(chunk('      async function loadReference(', '      function cameraErrorKey(')+chunk('      async function attachStream(', '      function visibleVideoCrop('),context);
+  vm.runInContext(chunk('      async function loadReference(', '      function cameraErrorKey(')+chunk('      async function attachStream(', '      function visibleMediaCrop('),context);
   return {...context,images,errors,revoked,cameraRequests};
 }
 const photo=name=>({name,type:'image/jpeg',size:10});

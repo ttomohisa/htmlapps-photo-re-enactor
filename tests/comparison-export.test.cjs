@@ -107,7 +107,7 @@ for (const format of ['Html', 'Image']) for (const language of ['en', 'ja']) tes
   h.state.language = language === 'en' ? 'ja' : 'en'; h.state.captureRatio = 9 / 16; h.state.capturedAt.setFullYear(2030);
   if (format === 'Html') { await h.resolveReads(); await work; } else await finishImage(h, work);
   assert.equal(h.outputFilename.value, 'next-file'); assert.equal(h.nodes['#comparisonComment'].value, 'Next comment');
-  assert.equal(h.downloads.length, 1); assert.equal(h.downloads[0].filename, `A----compare${format === 'Image' ? '-stacked.jpg' : '.html'}`);
+  assert.equal(h.downloads.length, 1); assert.equal(h.downloads[0].filename, `A-compare${format === 'Image' ? '-stacked.jpg' : '.html'}`);
   assert.equal(h.toasts[0].message, `${language}:${format === 'Image' ? 'comparisonSaved' : 'htmlSaved'}`);
   if (format === 'Html') {
     const html = await h.downloads[0].blob.text();
@@ -115,7 +115,7 @@ for (const format of ['Html', 'Image']) for (const language of ['en', 'ja']) tes
     assert.match(html, /2020/); assert.match(html, /aspect-ratio:1.7777777777777777;/);
     assert.ok(html.includes(`${language}:downloadBefore`)); assert.ok(html.includes(`${language}:downloadAfter`));
     assert.ok(html.includes(Buffer.from(await h.before.arrayBuffer()).toString('base64'))); assert.ok(html.includes(Buffer.from(await h.after.arrayBuffer()).toString('base64')));
-    assert.match(html, /download="A----before.jpg"/);
+    assert.match(html, /download="A-before.jpg"/);
   } else assert.deepEqual([h.encodes[0].width, h.encodes[0].height], [160, 268]);
 });
 for (const format of ['Html', 'Image']) for (const field of ['capturedBlob', 'alignedBeforeBlob']) test(`${format}: missing ${field} is a no-op`, async () => {
@@ -145,6 +145,21 @@ test('comparison HTML keeps interactive viewer behavior and privacy boundary', a
   assert.match(source, /function openHtmlExportDialog\(\).*exportHtmlDialog.showModal\(\)/);
   assert.match(source, /helpExportSnapshot: 'Comparison exports use/);
   assert.match(source, /helpExportSnapshot: '比較保存は操作時点/);
+});
+test('normalize edited names once for all export formats', () => {
+  const h = harness();
+  for (const [input, expected] of [
+    ['日本語 name.png', '日本語 name'], ['my:bad/name?*', 'my-bad-name'],
+    ['  test  file.WEBP. - ', 'test file'], ['archive.2026.JPEG.jpg', 'archive.2026'],
+    ['東京\\駅.HTML', '東京-駅'], ['a\u0000b?.jpg', 'a-b'],
+    ['a'.repeat(109) + '-more', 'a'.repeat(109)]
+  ]) {
+    assert.equal(h.normalizeFilenameBase(input), expected);
+    assert.equal(h.normalizeFilenameBase(expected), expected);
+  }
+  for (const empty of ['???', ' --. ', '.png', './*.webp']) {
+    assert.match(h.normalizeFilenameBase(empty), /^photo-reenact-\d{4}-\d{2}-\d{2}$/);
+  }
 });
 test('blank filename falls back to a valid stable export name', async () => {
   const h = harness(); h.outputFilename.value = '...   '; const work = h.saveComparisonImage(); await finishImage(h, work);

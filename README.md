@@ -47,16 +47,18 @@ Some browsers do not allow camera access from an HTML file opened through `file:
 1. Choose the JPEG / PNG / WebP photo whose composition you want to recreate. Camera permission is not requested yet. On smartphones, **Choose from files** is also available.
 2. Review the reference and press **Start shooting**.
 3. Choose Ghost / Outline / Blink / Split as needed, then move the camera according to the composition guide when it is available.
-4. If the reference itself needs adjustment, enable **Adjust reference manually**, then drag, pinch/zoom, or rotate it. Turning the mode off resumes composition guidance.
-5. Optionally choose a 3 / 5 / 10 second timer and press the shutter. A low match score never blocks capture.
+4. Open **Adjust overlay** to change the reference size or tilt. On desktop these controls sit beside the preview. Turn on **Adjust reference manually** to drag, pinch or rotate the photo. Turn it off to resume guidance from the adjusted position.
+5. Choose **Timer OFF**, **3s**, **5s** or **10s** and press the shutter. During the countdown, use **Cancel timer** or Esc to stop it and keep the delay for your next shot.
 6. After capture, switch among Split, Ghost, and Blink to compare Before and After. In Split mode, drag the divider directly on the image.
 7. Choose **Side by side** (default) or **Stacked (Before above After)** in **Comparison JPEG layout**, in the comparison image section. Save the captured photo, comparison JPEG, or comparison HTML separately. You can add an optional comment before saving HTML. The HTML can also download Before and After individually. **Retake** asks for confirmation before returning to the camera while keeping the same reference and alignment.
 
 Comparison exports use the photos, filename, layout, and HTML details from when saving starts. Changes to these fields apply to the next export. Replacing the reference or completing another capture cancels an unfinished export. Stacked JPEGs use `-compare-stacked.jpg`; horizontal JPEGs keep `-compare.jpg`. The layout is session-only and resets on reload; it does not change the photos’ aspect ratio or the interactive comparison viewer.
 
+You can edit the filename before saving. For example, entering `garden.png` produces `garden.jpg` for the photo and `garden-compare.html` for the comparison page. The app replaces unsafe characters with hyphens and trims trailing spaces, dots and hyphens. An empty name falls back to a date-based name. To dismiss the HTML sharing notice without saving, choose Cancel, press Esc or click outside the dialog.
+
 ## Composition guide
 
-The guide compares the reference with downscaled camera frames locally and estimates horizontal offset, vertical offset, scale, and rotation.
+The guide compares the same aligned Before image you see in the result with a smaller version of the live camera view. Moving, resizing, tilting or resetting the reference updates the guide. Changing opacity only affects the preview.
 
 - The match score estimates **composition similarity, not photo quality**.
 - Guidance never becomes a capture requirement.
@@ -112,7 +114,7 @@ The GitHub Pages version still requires the initial HTML request, but the app do
 
 - Automatic composition guidance is an aid and can become unavailable with large viewpoint changes or low-detail scenes.
 - Person-pose matching, person identification, and match-triggered automatic capture are not included in the current release.
-- Camera availability, resolution, Wake Lock, and vibration feedback vary by browser and device.
+- Camera availability, resolution, Wake Lock, and vibration feedback vary by browser and device. If the camera cannot start, open **Details** for steps to try.
 - Camera access from a single HTML opened through `file://` is subject to browser security restrictions.
 
 ## Contributing
