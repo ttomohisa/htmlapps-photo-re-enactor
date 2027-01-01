@@ -178,6 +178,7 @@
     .camera-hint { color: var(--muted); font-size: 12px; text-align: center; }
     .camera-stage {
       --stage-ratio: 4 / 3;
+      container-type: size;
       position: relative;
       width: 100%;
       aspect-ratio: var(--stage-ratio);
@@ -408,17 +409,26 @@
     .settings-guide { grid-column: 1 / -1; padding-top: 11px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
     .settings-subdivider { height: 1px; background: var(--line); }
     .settings-actions { align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .timer-control { position: relative; min-width: 0; display: grid; }
+    .timer-control { position: relative; min-width: 0; display: grid; align-self: stretch; align-items: center; }
     .timer-popover {
-      position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px); min-width: 150px; padding: 6px;
+      position: absolute; z-index: 20; right: 0; bottom: calc(100% + 16px); min-width: 150px; padding: 6px;
       border: 1px solid var(--line); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow-md);
     }
     .timer-option { width: 100%; min-height: 38px; padding: 7px 10px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer; font-size: 12px; font-weight: 700; }
     .timer-option:hover, .timer-option[aria-checked="true"] { background: var(--accent-soft); color: var(--accent); }
-    .countdown-overlay { position: absolute; z-index: 9; inset: 0; display: grid; place-items: center; background: rgba(0,0,0,.18); pointer-events: none; }
-    .countdown-overlay[hidden] { display: none; }
+    /* Keep both countdown controls together in the space between the header and dock. */
+    .countdown-overlay {
+      position: absolute; z-index: 9; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px; padding-block: 46px 124px;
+      background: rgba(0,0,0,.18); pointer-events: none;
+    }
     .countdown-number { width: 108px; height: 108px; display: grid; place-items: center; border-radius: 50%; background: rgba(18,20,18,.7); color: #fff; font-size: 52px; font-weight: 800; line-height: 1; box-shadow: 0 5px 24px rgba(0,0,0,.25); backdrop-filter: blur(8px); }
-    .countdown-cancel { position: absolute; z-index: 10; left: 50%; bottom: 68px; transform: translateX(-50%); min-height: 40px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(18,20,18,.72); color: #fff; font-weight: 750; cursor: pointer; }
+    .countdown-cancel { pointer-events: auto; min-height: 44px; padding: 8px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; background: rgba(18,20,18,.82); color: #fff; font-weight: 750; cursor: pointer; }
+    @container (max-height: 460px) {
+      .countdown-overlay { flex-direction: row; }
+      .countdown-number { width: 72px; height: 72px; font-size: 36px; }
+      .timer-popover { display: grid; grid-template-columns: 1fr 1fr; min-width: 208px; }
+    }
     .export-actions { display: grid; gap: 9px; }
     .comment-field { display: grid; gap: 6px; }
     .comment-field textarea { width: 100%; min-height: 74px; max-height: 150px; resize: vertical; padding: 10px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
@@ -428,7 +438,6 @@
       .guide-instruction { bottom: 9px; min-height: 42px; padding: 7px 10px; }
       .guide-instruction strong { font-size: 12px; }
       .settings-guide { padding-top: 9px; }
-      .countdown-cancel { bottom: 58px; }
     }
     @media (max-width: 420px) {
       .brand-name { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; white-space: normal; overflow: visible; }
@@ -509,8 +518,21 @@
       bottom: 122px;
       transition: opacity .18s ease, transform .18s ease, background .18s ease;
     }
-    .camera-stage.settings-open .guide-instruction { opacity: 0; transform: translate(-50%, 6px); }
-    .countdown-cancel { bottom: 126px; }
+    .camera-stage:has(.timer-popover:not([hidden]), .countdown-overlay:not([hidden])) .guide-instruction { display: none; }
+
+    @media (min-width: 981px), (min-width: 761px) and (min-height: 561px) {
+      body.camera-mode .main { width: min(1360px, 100%); }
+      .camera-card { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 16px; align-items: start; }
+      .camera-toolbar { grid-column: 1 / -1; }
+      .camera-stage { max-height: calc(100dvh - 164px); }
+      .overlay-settings { margin: 0; }
+      .settings-grid {
+        grid-template-columns: 1fr; gap: 6px; max-height: max(254px, calc(100dvh - 210px));
+        overflow-y: auto; overscroll-behavior: contain;
+      }
+      .overlay-mode-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .range-field, .reset-overlay-field { padding-top: 4px; }
+    }
 
     @media (max-width: 760px), (orientation: landscape) and (max-height: 560px) and (max-width: 980px) {
       html:has(body.camera-mode), body.camera-mode {
@@ -601,12 +623,17 @@
       body.camera-mode .stage-pill:first-child { max-width: 58%; }
       body.camera-mode .guide-instruction {
         z-index: 11;
-        bottom: calc(env(safe-area-inset-bottom) + 188px);
+        bottom: calc(env(safe-area-inset-bottom) + 198px);
         width: min(520px, calc(100% - 32px));
         border: 1px solid rgba(255,255,255,.14);
         background: var(--camera-ui);
       }
-      body.camera-mode .countdown-cancel { bottom: calc(env(safe-area-inset-bottom) + 168px); }
+      .camera-stage.settings-open .guide-instruction { opacity: 0; transform: translate(-50%, 6px); }
+      body.camera-mode .countdown-overlay {
+        padding-block: calc(env(safe-area-inset-top) + 92px) calc(env(safe-area-inset-bottom) + 132px);
+      }
+      /* The fixed settings bar is outside the stage's isolated stacking context. */
+      .camera-stage:has(.timer-popover:not([hidden]), .countdown-overlay:not([hidden])) + .overlay-settings { display: none; }
       body.camera-mode .overlay-settings {
         position: fixed;
         z-index: 13;
@@ -694,7 +721,7 @@
       }
       body.camera-mode .camera-stage .dock-action { min-height: 56px; }
       body.camera-mode .camera-stage .shutter-button { width: 72px; height: 72px; }
-      body.camera-mode .timer-popover { bottom: calc(100% + 9px); }
+      body.camera-mode .timer-option { min-height: 44px; }
       body.camera-mode .app-toast {
         bottom: calc(env(safe-area-inset-bottom) + 178px);
         border-color: rgba(255,255,255,.15);
@@ -710,28 +737,29 @@
       body.camera-mode .camera-stage .dock-action span,
       body.camera-mode .camera-stage .shutter-wrap { font-size: 9px; }
       body.camera-mode .overlay-settings { left: 50%; right: auto; transform: translateX(-50%); }
-      body.camera-mode .guide-instruction { bottom: calc(env(safe-area-inset-bottom) + 182px); }
       body.camera-mode .mobile-camera-top { padding-left: 13px; padding-right: 13px; }
     }
 
     @media (orientation: landscape) and (max-height: 560px) and (max-width: 980px) {
-      body.camera-mode .mobile-camera-top { padding-top: calc(env(safe-area-inset-top) + 7px); padding-bottom: 5px; }
-      body.camera-mode .stage-top { top: calc(env(safe-area-inset-top) + 44px); }
-      body.camera-mode .guide-instruction {
-        left: 14px;
-        right: auto;
-        bottom: calc(env(safe-area-inset-bottom) + 92px);
-        width: min(390px, calc(100% - 200px));
-        transform: none;
+      body.camera-mode .mobile-camera-top {
+        left: env(safe-area-inset-left); right: env(safe-area-inset-right);
+        padding-top: calc(env(safe-area-inset-top) + 7px); padding-bottom: 5px;
       }
-      body.camera-mode .camera-stage.settings-open .guide-instruction { transform: translateY(6px); }
-      body.camera-mode .overlay-settings {
-        left: 14px;
+      body.camera-mode .stage-top {
+        top: calc(env(safe-area-inset-top) + 44px);
+        left: calc(env(safe-area-inset-left) + 14px); right: calc(env(safe-area-inset-right) + 14px);
+      }
+      body.camera-mode .guide-instruction,
+      body.camera-mode .overlay-settings,
+      body.camera-mode .overlay-settings[open] {
+        left: calc(env(safe-area-inset-left) + 14px);
         right: auto;
         bottom: calc(env(safe-area-inset-bottom) + 18px);
-        width: min(390px, calc(100% - 200px));
+        width: min(390px, calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 200px));
         transform: none;
       }
+      body.camera-mode .guide-instruction { bottom: calc(env(safe-area-inset-bottom) + 92px); }
+      body.camera-mode .camera-stage.settings-open .guide-instruction { transform: translateY(6px); }
       body.camera-mode .camera-stage .shoot-dock {
         left: auto;
         right: calc(env(safe-area-inset-right) + 12px);
@@ -747,7 +775,9 @@
       body.camera-mode .camera-stage .dock-action span,
       body.camera-mode .camera-stage .shutter-wrap { font-size: 8px; }
       body.camera-mode .camera-stage .shutter-button { width: 56px; height: 56px; }
-      body.camera-mode .countdown-cancel { bottom: calc(env(safe-area-inset-bottom) + 84px); }
+      body.camera-mode .countdown-overlay {
+        padding-block: calc(env(safe-area-inset-top) + 80px) calc(env(safe-area-inset-bottom) + 104px);
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1047,7 +1077,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
           <span data-i18n="backToReference">元写真へ戻る</span>
         </button>
-        <span class="camera-hint" id="cameraTitle" data-i18n="cameraHint">元写真をドラッグ・ピンチして構図を合わせます</span>
+        <span class="camera-hint" id="cameraTitle" data-i18n="cameraHint">ガイドに合わせてカメラを動かします</span>
         <span></span>
       </div>
       <div class="camera-stage" id="cameraStage">
@@ -1079,10 +1109,12 @@
         </div>
         <div class="guide-instruction" id="guideInstruction" role="status" aria-live="polite">
           <strong id="guideInstructionText" data-i18n="guidePreparing">構図を確認しています…</strong>
-          <span id="guideInstructionSub" data-i18n="gestureHint">1本指で移動 · 2本指で拡大・回転</span>
+          <span id="guideInstructionSub" data-i18n="gestureHint">必要なら元写真も手動調整できます</span>
         </div>
-        <div class="countdown-overlay" id="countdownOverlay" hidden aria-live="assertive"><div class="countdown-number" id="countdownNumber">3</div></div>
-        <button class="countdown-cancel" id="countdownCancelButton" type="button" hidden data-i18n="cancelTimer">タイマーをキャンセル</button>
+        <div class="countdown-overlay" id="countdownOverlay" hidden>
+          <div class="countdown-number" id="countdownNumber" aria-live="assertive">3</div>
+          <button class="countdown-cancel" id="countdownCancelButton" type="button" data-i18n="cancelTimer">タイマーをキャンセル</button>
+        </div>
         <div class="capture-flash"></div>
       <div class="shoot-dock camera-ui-control" aria-label="Camera actions">
         <button class="dock-action" id="switchCameraButton" type="button">
@@ -1094,7 +1126,7 @@
           <span data-i18n="takePhoto">撮影</span>
         </div>
         <div class="timer-control">
-          <button class="dock-action" id="timerButton" type="button" aria-haspopup="true" aria-expanded="false">
+          <button class="dock-action" id="timerButton" type="button" aria-controls="timerPopover" aria-expanded="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 6V3m-3 0h6m-3 10 3-2"/></svg>
             <span id="timerButtonLabel" data-i18n="timerOff">タイマー OFF</span>
           </button>
@@ -1118,7 +1150,7 @@
         </summary>
         <div class="settings-grid">
           <div class="overlay-mode-field">
-            <span class="overlay-mode-label" data-i18n="overlayMode">重ね方</span>
+            <span class="overlay-mode-label" data-i18n="overlayMode">表示モード</span>
             <div class="overlay-mode-options" role="group" data-i18n-aria-label="overlayMode">
               <button class="overlay-mode-button" type="button" data-overlay-mode="ghost" aria-pressed="true">Ghost</button>
               <button class="overlay-mode-button" type="button" data-overlay-mode="outline" aria-pressed="false">Outline</button>
@@ -1196,15 +1228,15 @@
         <p class="compare-drag-hint" id="compareDragHint" data-i18n="compareDragHint">画像上のハンドルを左右に動かして比較できます。</p>
       </article>
       <div role="group" class="card result-actions" aria-labelledby="saveTitleGroupTitle">
-        <h2 data-i18n="saveTitle" id="saveTitleGroupTitle">撮影した写真を保存</h2>
-        <p data-i18n="saveBody">写真は自動保存されません。必要な写真だけ端末へ保存してください。</p>
+        <h2 data-i18n="saveTitle" id="saveTitleGroupTitle">撮影結果を保存</h2>
+        <p data-i18n="saveBody">写真は自動保存されません。必要な形式だけ端末へ保存してください。</p>
         <label class="export-field" for="outputFilename">
           <span class="export-label" data-i18n="outputFilename">出力ファイル名</span>
           <span class="filename-control">
             <input class="filename-input" id="outputFilename" type="text" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="outputFilenameHint">
             <span class="filename-extension">.jpg</span>
           </span>
-          <span class="sr-only" id="outputFilenameHint" data-i18n="outputFilenameHint">拡張子は自動で .jpg が付きます</span>
+          <span class="sr-only" id="outputFilenameHint" data-i18n="outputFilenameHint">拡張子は保存形式に応じて自動で付きます</span>
         </label>
         <div class="export-actions">
           <button class="button primary save-main" id="savePhotoButton" type="button">
@@ -1270,9 +1302,10 @@
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
       <ol>
         <li data-i18n="helpStep1">同じ構図で撮り直したい元写真を選びます。この時点ではカメラを起動しません。</li>
-        <li data-i18n="helpStep2">元写真を確認して「撮影を開始」を押します。ライブ映像に元写真が半透明で重なります。</li>
-        <li data-i18n="helpStep3">構図ガイドが使える場面では、左右・上下・距離・傾きのうち現在もっとも大きいずれを1つ案内します。ガイドをOFFにして手動だけでも撮影できます。</li>
-        <li data-i18n="helpStep4">撮影後は写真・比較JPEG・比較HTMLを保存できます。比較JPEGの配置は左右または上下（上がBefore、下がAfter）から選べます。</li>
+        <li data-i18n="helpStep2">元写真を確認して「撮影を開始」を押します。Ghost / Outline / Blink / Splitから見やすい重ね方を選べます。</li>
+        <li data-i18n="helpStep3">「重ね方を調整」で大きさや傾きを変えると、構図ガイドにも反映されます。ドラッグやピンチには「元写真を手動調整」をONにします。OFFに戻すと、調整後の位置を基準にガイドが再開します。</li>
+        <li data-i18n="helpStep4">タイマーをOFF・3秒・5秒・10秒から選んで撮影します。「タイマーをキャンセル」またはEscで、秒数の設定を残したまま中止できます。</li>
+        <li data-i18n="helpStep5">撮影した写真、比較JPEG（左右または上下）、比較HTMLを個別に保存できます。ファイル名の拡張子は保存形式に合わせて自動で付きます。</li>
       </ol>
       <p data-i18n="helpExportSnapshot">比較保存は操作時点の写真と設定を使います。保存中に別の元写真や新しい撮影結果へ変わると中止します。配置は再読み込みで左右に戻ります。</p>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
@@ -1280,8 +1313,8 @@
       <h3 data-i18n="helpNotesTitle">注意事項</h3>
       <ul>
         <li data-i18n="helpNoteCamera">カメラはブラウザのセキュリティ制約により、HTTPSまたはlocalhostでの利用が基本です。単一HTMLを直接開いた場合はカメラを利用できないことがあります。</li>
-        <li data-i18n="helpNoteManual">自動ガイドが使えない場合でも、元写真の重ね表示と手動調整でそのまま撮影できます。</li>
-        <li data-i18n="helpNoteSave">撮影画像は自動保存されません。必要な写真は撮影後に「撮影した写真を保存」を押してください。</li>
+        <li data-i18n="helpNoteManual">構図ガイドは左右・上下・距離・傾きのうち、最も大きなずれを案内します。暗い場所などでガイドが使えない場合や、一致度が低い場合も撮影できます。</li>
+        <li data-i18n="helpNoteSave">写真は自動保存されません。ページを閉じる前に必要な写真を保存してください。比較HTMLを共有すると、両方の写真も相手に渡ります。</li>
       </ul>
       <p class="dialog-note" data-i18n="helpOffline">実行時の外部通信はありません。写真とカメラ映像は完全ローカル処理です。</p>
         <details data-bk-about class="build-details">
@@ -1319,7 +1352,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
           </details>
-        <div data-bk-info data-name="Photo Re-Enactor" data-version="1.2.1" data-built="2026-12-27 14:00 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Photo Re-Enactor" data-version="1.2.1" data-built="2026-12-31 23:43 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-photo-re-enactor" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-photo-re-enactor</a></div>
           <div class="bk-actions">
@@ -1364,7 +1397,7 @@ SOFTWARE.</pre>
       'use strict';
 
       const APP_CONFIG = {"$schema":"./schemas/app-config.schema.json","name":"Photo Re-Enactor","nameJa":"同じ構図で撮る","slug":"photo-re-enactor","version":"1.2.1","description":"Use a reference photo as a ghost overlay to retake a scene from nearly the same composition, entirely in the browser.","descriptionJa":"元写真をカメラ映像へ重ね、できるだけ同じ構図で撮り直すためのブラウザツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-photo-re-enactor"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"},"sizeBudget":{"readableWarningMb":8,"selfExtractWarningMb":4}}};
-      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.2","generatedAtUtc":"2026-12-27T14:00:56.9980307Z","app":{"name":"Photo Re-Enactor","slug":"photo-re-enactor","version":"1.2.1"},"dependencies":[]};
+      const BUILD_MANIFEST = {"schemaVersion":2,"builder":"single-html-app-template/1.2","generatedAtUtc":"2026-12-31T23:43:41.8297579Z","app":{"name":"Photo Re-Enactor","slug":"photo-re-enactor","version":"1.2.1"},"dependencies":[]};
       // Asset payloads are Base64 exactly once. The JSON bundle itself is embedded directly.
       const assetBundle = {"schemaVersion":2,"dependencies":{}};
       const blobUrls = new Set();
@@ -1430,8 +1463,28 @@ SOFTWARE.</pre>
           timerLabel: '撮影タイマー', timerOff: 'タイマー OFF', timerSeconds: '{seconds}秒', cancelTimer: 'タイマーをキャンセル', timerCancelled: 'タイマーをキャンセルしました',
           resultDisplayMode: '比較表示', retakeConfirmTitle: '撮り直しますか？', retakeConfirmBody: '撮影画面へ戻ります。現在の結果は次の撮影が完了するまで保持します。', downloadBefore: '元写真を保存', downloadAfter: '撮影した写真を保存', resultTitle: '撮影できました', resultBody: '画像上の境界を動かして元写真と撮影した写真を比較できます。', compareSlider: 'Before / After比較', compareDragHint: '画像上のハンドルを左右に動かして比較できます。', saveTitle: '撮影結果を保存', saveBody: '写真は自動保存されません。必要な形式だけ端末へ保存してください。', outputFilename: '出力ファイル名', outputFilenameHint: '拡張子は保存形式に応じて自動で付きます', savePhoto: '撮影した写真を保存', saveCompareImage: '比較画像を保存', comparisonLayout: '比較JPEGの配置', comparisonLayoutSideBySide: '左右', comparisonLayoutStacked: '上下（上がBefore、下がAfter）', saveCompareHtml: '比較HTMLを保存', comparisonJpegTitle: '比較画像（JPEG）', comparisonHtmlTitle: '比較HTML', saveAction: '保存', comparisonComment: 'コメント（任意）', comparisonCommentPlaceholder: '例：リフォーム後 2026年9月', retake: '撮り直す', newReference: '別の元写真にする', comparisonSaved: '比較画像を保存しました', htmlSaved: '比較HTMLを保存しました',
           exportHtmlTitle: '比較HTMLを保存しますか？', exportHtmlPrivacy: '比較HTMLには元写真と撮影した写真の両方を埋め込みます。このHTMLを誰かへ送ると、写真も相手へ渡ります。', exportHtmlOffline: 'HTMLは外部通信なしで単体表示できます。', cancel: 'キャンセル',
+          cameraPermissionDetail: 'ブラウザのサイト設定と端末の設定でカメラの使用を許可し、もう一度「撮影を開始」を押してください。',
+          cameraMissingDetail: 'カメラが接続され、端末の設定で有効になっているか確認してから、もう一度お試しください。',
+          cameraSecureDetail: '保存したHTMLを直接開いている場合は、HTTPSで公開されているページをブラウザで開いてください。',
+          cameraGenericDetail: 'カメラを使用中のほかのアプリやタブを閉じてから、もう一度お試しください。',
+          comparisonImageFailed: '比較JPEGを作成できませんでした。もう一度保存してください。',
+          comparisonHtmlFailed: '比較HTMLを作成できませんでした。もう一度保存してください。',
           buildInfo: 'アプリ情報', appVersion: 'バージョン', appLicense: '本体ライセンス', builtAt: '生成日時', licenseTextTitle: 'ライセンス全文',
-          helpTitle: '使い方と注意事項', close: '閉じる', helpBasicsTitle: '基本操作', helpStep1: '同じ構図で撮り直したい元写真を選びます。この時点ではカメラを起動しません。', helpStep2: '元写真を確認して「撮影を開始」を押します。Ghost / Outline / Blink / Splitから見やすい重ね方を選べます。', helpStep3: '構図ガイドが使える場面では、左右・上下・距離・傾きのうち現在もっとも大きいずれを1つ案内します。ガイドをOFFにして手動だけでも撮影できます。', helpStep4: '必要ならタイマーを使って撮影します。撮影後は写真・比較JPEG・比較HTMLを保存できます。比較JPEGの配置は左右または上下（上がBefore、下がAfter）から選べます。', helpExportSnapshot: '比較保存は操作時点の写真と設定を使います。保存中に別の元写真や新しい撮影結果へ変わると中止します。配置は再読み込みで左右に戻ります。', helpPrivacyTitle: 'プライバシー', helpPrivacyBody: '元写真、カメラ映像、撮影画像はブラウザ内だけで処理します。このアプリから外部サーバーへ送信せず、写真をブラウザ内へ自動保存もしません。', helpNotesTitle: '注意事項', helpNoteCamera: 'カメラはブラウザのセキュリティ制約により、HTTPSまたはlocalhostでの利用が基本です。単一HTMLを直接開いた場合はカメラを利用できないことがあります。', helpNoteManual: '自動ガイドは画像の特徴が少ない場面、暗所、ぼけ、大きく変化した場面などでは利用できないことがあります。その場合も重ね表示で手動撮影できます。', helpNoteSave: '構図の一致は写真品質の評価ではなく、元写真との構図の近さの目安です。撮影をブロックする条件には使いません。',  helpOffline: '実行時の外部通信はありません。写真とカメラ映像は完全ローカル処理です。',
+          helpTitle: '使い方と注意事項', close: '閉じる',
+          helpBasicsTitle: '基本操作',
+          helpStep1: '同じ構図で撮り直したい元写真を選びます。この時点ではカメラを起動しません。',
+          helpStep2: '元写真を確認して「撮影を開始」を押します。Ghost / Outline / Blink / Splitから見やすい重ね方を選べます。',
+          helpStep3: '「重ね方を調整」で大きさや傾きを変えると、構図ガイドにも反映されます。ドラッグやピンチには「元写真を手動調整」をONにします。OFFに戻すと、調整後の位置を基準にガイドが再開します。',
+          helpStep4: 'タイマーをOFF・3秒・5秒・10秒から選んで撮影します。「タイマーをキャンセル」またはEscで、秒数の設定を残したまま中止できます。',
+          helpStep5: '撮影した写真、比較JPEG（左右または上下）、比較HTMLを個別に保存できます。ファイル名の拡張子は保存形式に合わせて自動で付きます。',
+          helpExportSnapshot: '比較保存は操作時点の写真と設定を使います。保存中に別の元写真や新しい撮影結果へ変わると中止します。配置は再読み込みで左右に戻ります。',
+          helpPrivacyTitle: 'プライバシー',
+          helpPrivacyBody: '元写真、カメラ映像、撮影画像はブラウザ内だけで処理します。このアプリから外部サーバーへ送信せず、写真をブラウザ内へ自動保存もしません。',
+          helpNotesTitle: '注意事項',
+          helpNoteCamera: 'カメラはブラウザのセキュリティ制約により、HTTPSまたはlocalhostでの利用が基本です。単一HTMLを直接開いた場合はカメラを利用できないことがあります。',
+          helpNoteManual: '構図ガイドは左右・上下・距離・傾きのうち、最も大きなずれを案内します。暗い場所などでガイドが使えない場合や、一致度が低い場合も撮影できます。',
+          helpNoteSave: '写真は自動保存されません。ページを閉じる前に必要な写真を保存してください。比較HTMLを共有すると、両方の写真も相手に渡ります。',
+          helpOffline: '実行時の外部通信はありません。写真とカメラ映像は完全ローカル処理です。',
           invalidFileTitle: '写真を読み込めませんでした', invalidType: 'JPEG / PNG / WebP の写真を選んでください。', tooLarge: '50 MB以下の写真を選んでください。', decodeFailed: '写真を表示できませんでした。ファイルが破損している可能性があります。', cameraUnavailableTitle: 'カメラを使用できませんでした', cameraPermission: 'ブラウザのカメラ許可を確認してください。元写真はそのまま確認できます。', cameraMissing: '利用できるカメラが見つかりませんでした。', cameraSecure: 'この環境ではカメラ撮影を利用できません。HTTPSまたはlocalhostで開いてください。', cameraGeneric: '撮影を開始できませんでした。ブラウザまたは端末のカメラ設定を確認してください。', cameraSwitchFailed: 'カメラを切り替えられませんでした。元のカメラへ戻しました。', captureFailed: '撮影画像を作成できませんでした。もう一度撮影してください。', saved: '写真を保存しました', overlayReset: '元写真の位置をリセットしました', cameraOnlyOne: 'この端末では切り替え可能な別のカメラを確認できませんでした。'
         },
         en: {
@@ -1443,8 +1496,28 @@ SOFTWARE.</pre>
           timerLabel: 'Capture timer', timerOff: 'Timer OFF', timerSeconds: '{seconds}s', cancelTimer: 'Cancel timer', timerCancelled: 'Timer cancelled',
           resultDisplayMode: 'Comparison view', retakeConfirmTitle: 'Retake this photo?', retakeConfirmBody: 'Return to the camera. The current result is kept until a new capture finishes.', downloadBefore: 'Download Before', downloadAfter: 'Download After', resultTitle: 'Photo captured', resultBody: 'Drag the divider on the image to compare the reference with the captured photo.', compareSlider: 'Before / After comparison', compareDragHint: 'Drag the handle on the image left or right to compare.', saveTitle: 'Save capture results', saveBody: 'Nothing is saved automatically. Save only the formats you want to keep.', outputFilename: 'Output filename', outputFilenameHint: 'The extension is added automatically for each format', savePhoto: 'Save captured photo', saveCompareImage: 'Save comparison image', comparisonLayout: 'Comparison JPEG layout', comparisonLayoutSideBySide: 'Side by side', comparisonLayoutStacked: 'Stacked (Before above After)', saveCompareHtml: 'Save comparison HTML', comparisonJpegTitle: 'Comparison image (JPEG)', comparisonHtmlTitle: 'Comparison HTML', saveAction: 'Save', comparisonComment: 'Comment (optional)', comparisonCommentPlaceholder: 'e.g. After renovation · Sep 2026', retake: 'Retake', newReference: 'Use another reference', comparisonSaved: 'Comparison image saved', htmlSaved: 'Comparison HTML saved',
           exportHtmlTitle: 'Save comparison HTML?', exportHtmlPrivacy: 'The comparison HTML embeds both the reference and captured photo. Sharing the HTML also shares those photos.', exportHtmlOffline: 'The HTML opens by itself without external network access.', cancel: 'Cancel',
+          cameraPermissionDetail: 'Allow camera access in your browser’s site settings and device settings, then choose Start shooting again.',
+          cameraMissingDetail: 'Check that a camera is connected and enabled in your device settings, then try again.',
+          cameraSecureDetail: 'If you opened a saved HTML file directly, open the HTTPS version in your browser.',
+          cameraGenericDetail: 'Close other apps or tabs that may be using the camera, then try again.',
+          comparisonImageFailed: 'Could not create the comparison JPEG. Try saving again.',
+          comparisonHtmlFailed: 'Could not create the comparison HTML. Try saving again.',
           buildInfo: 'About this app', appVersion: 'Version', appLicense: 'App license', builtAt: 'Built at', licenseTextTitle: 'Full license text',
-          helpTitle: 'How to use & notes', close: 'Close', helpBasicsTitle: 'Basics', helpStep1: 'Choose the reference photo you want to recreate. The camera does not start yet.', helpStep2: 'Review the reference and press Start shooting. Choose Ghost, Outline, Blink, or Split depending on which view is easiest to line up.', helpStep3: 'When automatic guidance is available, it shows the single largest offset among left/right, up/down, distance, and tilt. You can turn the guide off and shoot manually at any time.', helpStep4: 'Use a timer if needed, then take the photo. Save the captured photo, a comparison JPEG, or comparison HTML. Choose Side by side or Stacked (Before above After) for the JPEG layout.', helpExportSnapshot: 'Comparison exports use the photos and settings from when you start saving. Replacing the reference or captured result cancels an unfinished export. The JPEG layout resets to Side by side on reload.', helpPrivacyTitle: 'Privacy', helpPrivacyBody: 'Reference photos, camera video, and captured photos are processed only in the browser. This app does not send them to an external server or automatically store photos in browser storage.', helpNotesTitle: 'Notes', helpNoteCamera: 'Browser security rules normally require HTTPS or localhost for camera access. Camera capture may be unavailable when the standalone HTML is opened directly.', helpNoteManual: 'Automatic guidance may be unavailable for low-detail scenes, darkness, blur, or scenes that have changed substantially. Manual overlay shooting remains available.', helpNoteSave: 'The composition match is only an estimate of similarity to the reference composition, not a photo quality score, and it never blocks capture.',  helpOffline: 'There are no runtime network connections. Photos and camera video are processed fully locally.',
+          helpTitle: 'How to use & notes', close: 'Close',
+          helpBasicsTitle: 'Basics',
+          helpStep1: 'Choose the reference photo you want to recreate. The camera does not start yet.',
+          helpStep2: 'Review the reference and press Start shooting. Choose Ghost, Outline, Blink, or Split depending on which view is easiest to line up.',
+          helpStep3: 'Use Adjust overlay to change the size or tilt. The guide follows your changes. Turn on Adjust reference manually to drag or pinch. Turn it off to resume guidance from the new position.',
+          helpStep4: 'Choose Timer OFF, 3s, 5s or 10s and press the shutter. Choose Cancel timer or press Esc to stop the countdown and keep the selected delay.',
+          helpStep5: 'Save the photo, a comparison JPEG (side by side or stacked) or comparison HTML. The file extension follows the chosen format.',
+          helpExportSnapshot: 'Comparison exports use the photos and settings from when you start saving. Replacing the reference or captured result cancels an unfinished export. The JPEG layout resets to Side by side on reload.',
+          helpPrivacyTitle: 'Privacy',
+          helpPrivacyBody: 'Reference photos, camera video, and captured photos are processed only in the browser. This app does not send them to an external server or automatically store photos in browser storage.',
+          helpNotesTitle: 'Notes',
+          helpNoteCamera: 'Browser security rules normally require HTTPS or localhost for camera access. Camera capture may be unavailable when the standalone HTML is opened directly.',
+          helpNoteManual: 'The guide estimates the largest offset in position, distance or tilt. You can still shoot with a low match score or when the guide is unavailable, for example in low light.',
+          helpNoteSave: 'Save the photos you want to keep before closing the page. Nothing is saved automatically. Sharing a comparison HTML file shares both photos.',
+          helpOffline: 'There are no runtime network connections. Photos and camera video are processed fully locally.',
           invalidFileTitle: 'Could not load the photo', invalidType: 'Choose a JPEG, PNG, or WebP photo.', tooLarge: 'Choose a photo no larger than 50 MB.', decodeFailed: 'The photo could not be displayed. The file may be damaged.', cameraUnavailableTitle: 'Could not use the camera', cameraPermission: 'Check this site’s camera permission in your browser. The reference photo is still available.', cameraMissing: 'No usable camera was found on this device.', cameraSecure: 'Camera capture is unavailable in this context. Open the app over HTTPS or localhost.', cameraGeneric: 'The camera could not start. Check your browser and device camera settings.', cameraSwitchFailed: 'Could not switch cameras. The previous camera was restored.', captureFailed: 'Could not create the captured image. Please try again.', saved: 'Photo saved', overlayReset: 'Reference position reset', cameraOnlyOne: 'No second camera is currently available to switch to.'
         }
       };
@@ -1458,7 +1531,7 @@ SOFTWARE.</pre>
         pointers: new Map(), twoPointerGesture: null, onePointerLast: null, toastTimer: 0,
         timerSeconds: 0, countdownTimer: 0, countdownActive: false,
         overlayMode: 'ghost', splitPosition: 50, blinkTimer: 0, blinkVisible: true, outlineUrl: '',
-        guideEnabled: true, guideWorker: null, guideWorkerUrl: '', guideBusy: false, guideTimer: 0, guideGeneration: 0, guideReference: null, guideStable: null, guideFailures: 0, guideDisplayKey: null, guideCandidateKey: null, guideCandidateCount: 0,
+        guideEnabled: true, guideWorker: null, guideBusy: false, guideTimer: 0, guideGeneration: 0, guideReference: null, guideStable: null, guideFailures: 0, guideDisplayKey: null, guideCandidateKey: null, guideCandidateCount: 0,
         manualAdjust: false,
         comparePosition: 50, comparePointerId: null, splitPointerId: null, resultCompareMode: 'split', resultBlinkTimer: 0, resultBlinkVisible: true, wakeLock: null
       };
@@ -1477,17 +1550,22 @@ SOFTWARE.</pre>
       const splitRange = $('#splitRange');
       const cameraVideo = $('#cameraVideo');
       const cameraStage = $('#cameraStage');
+      const overlaySettings = $('#overlaySettings');
+      const desktopCamera = window.matchMedia('(min-width: 981px), (min-width: 761px) and (min-height: 561px)');
       const outputFilename = $('#outputFilename');
       const shutterButton = $('#shutterButton');
       const switchCameraButton = $('#switchCameraButton');
       const compareFrame = $('#compareFrame');
       const helpDialog = $('#helpDialog');
       const exportHtmlDialog = $('#exportHtmlDialog');
+      const timerButton = $('#timerButton');
       const timerPopover = $('#timerPopover');
+      const countdownCancelButton = $('#countdownCancelButton');
       const guideToggle = $('#guideToggle');
       const manualAdjustToggle = $('#manualAdjustToggle');
       const analysisCanvas = $('#analysisCanvas');
       const referenceAnalysisCanvas = $('#referenceAnalysisCanvas');
+      const guideFailureLimit = 3;
 
       function translate(key) { return translations[state.language]?.[key] ?? translations.en[key] ?? key; }
       function detectLanguage() {
@@ -1515,7 +1593,7 @@ SOFTWARE.</pre>
         if (state.phase === 'starting-camera') $('#startCameraButton span').textContent = translate('startingCamera');
         else $('#startCameraButton span').textContent = translate('startCamera');
         updateTimerUi();
-        renderGuideState(state.guideStable);
+        renderGuideState();
         renderOverlayMode();
       }
       function toggleLanguage() {
@@ -1549,6 +1627,7 @@ SOFTWARE.</pre>
           else item.removeAttribute('aria-current');
         });
         document.body.classList.toggle('camera-mode', name === 'camera');
+        if (name === 'camera') overlaySettings.open = desktopCamera.matches;
         $('#pageIntro').hidden = name !== 'empty';
         state.phase = name;
         window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -1583,22 +1662,31 @@ SOFTWARE.</pre>
         cancelCountdown(true); stopGuideLoop(true); clearBlinkTimer(); releaseScreenWakeLock();
         if (state.stream) state.stream.getTracks().forEach(track => track.stop());
         state.stream = null; cameraVideo.srcObject = null;
-        shutterButton.disabled = true; switchCameraButton.disabled = true; $('#timerButton').disabled = true;
-        overlaySettings.open = false; timerPopover.hidden = true;
+        shutterButton.disabled = true; switchCameraButton.disabled = true; timerButton.disabled = true;
+        overlaySettings.open = false; setTimerOpen(false);
         state.pointers.clear(); state.twoPointerGesture = null; state.onePointerLast = null;
       }
-      function clearCameraError() { $('#cameraError').classList.remove('is-visible'); $('#cameraErrorDetails').hidden = true; $('#cameraErrorDetailText').textContent = ''; }
-      function showCameraError(messageKey, error = null) {
+      function clearCameraError() {
+        $('#cameraError').classList.remove('is-visible');
+        $('#cameraErrorDetails').hidden = true;
+        $('#cameraErrorDetails').open = false;
+      }
+      function setLocalizedText(element, key) {
+        element.dataset.i18n = key;
+        element.textContent = translate(key);
+      }
+      function showCameraError(messageKey) {
         if (state.phase === 'result') { AppToast.show({ message: translate(messageKey) }); return; }
-        $('#cameraErrorTitle').textContent = translate('cameraUnavailableTitle');
-        $('#cameraErrorMessage').textContent = translate(messageKey);
+        setLocalizedText($('#cameraErrorTitle'), 'cameraUnavailableTitle');
+        setLocalizedText($('#cameraErrorMessage'), messageKey);
+        setLocalizedText($('#cameraErrorDetailText'), `${messageKey}Detail`);
+        $('#cameraErrorDetails').hidden = false;
         $('#cameraError').classList.add('is-visible');
-        if (error?.message) { $('#cameraErrorDetails').hidden = false; $('#cameraErrorDetailText').textContent = error.message; }
       }
       function showFileError(messageKey) {
         if (!state.referenceFile || state.phase === 'result') { AppToast.show({ message: `${translate('invalidFileTitle')}: ${translate(messageKey)}` }); return; }
-        $('#cameraErrorTitle').textContent = translate('invalidFileTitle');
-        $('#cameraErrorMessage').textContent = translate(messageKey);
+        setLocalizedText($('#cameraErrorTitle'), 'invalidFileTitle');
+        setLocalizedText($('#cameraErrorMessage'), messageKey);
         $('#cameraError').classList.add('is-visible');
       }
       function clearBlinkTimer() {
@@ -1679,7 +1767,10 @@ SOFTWARE.</pre>
       function resetOverlay(silent = false) {
         state.transform = { tx: 0, ty: 0, scale: 1, rotation: 0, opacity: .5 };
         renderOverlayTransform();
-        if (!silent) AppToast.show({ message: translate('overlayReset') });
+        if (!silent) {
+          startGuideLoop();
+          AppToast.show({ message: translate('overlayReset') });
+        }
       }
       function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
       function renderOverlayTransform() {
@@ -1698,18 +1789,10 @@ SOFTWARE.</pre>
         return String(translate(key)).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? '');
       }
 
-      function drawImageCover(image, canvas) {
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        const cw = canvas.width; const ch = canvas.height;
-        const iw = image.naturalWidth || image.videoWidth || image.width; const ih = image.naturalHeight || image.videoHeight || image.height;
-        const scale = Math.max(cw / iw, ch / ih); const dw = iw * scale; const dh = ih * scale;
-        ctx.clearRect(0, 0, cw, ch); ctx.drawImage(image, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-      }
-
       function analysisSizeForRatio(ratio) {
         const safeRatio = Number.isFinite(ratio) && ratio > 0 ? ratio : 4 / 3;
-        if (safeRatio >= 1) return { width: 128, height: Math.max(72, Math.round(128 / safeRatio)) };
-        return { width: Math.max(72, Math.round(128 * safeRatio)), height: 128 };
+        if (safeRatio >= 1) return { width: 128, height: Math.max(1, Math.round(128 / safeRatio)) };
+        return { width: Math.max(1, Math.round(128 * safeRatio)), height: 128 };
       }
 
       function createGuideWorker() {
@@ -1785,12 +1868,16 @@ SOFTWARE.</pre>
           };
         `;
         const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
-        const worker = new Worker(url); state.guideWorkerUrl = url;
+        let worker;
+        try { worker = new Worker(url); } finally { URL.revokeObjectURL(url); }
         worker.onmessage = event => {
           const payload = event.data || {}; if (payload.type !== 'result' || payload.generation !== state.guideGeneration) return;
           state.guideBusy = false; handleGuideResult(payload.result || { reliable: false }); scheduleGuideFrame(760);
         };
-        worker.onerror = () => { state.guideBusy = false; state.guideFailures = 3; state.guideStable = null; renderGuideState(null, true); scheduleGuideFrame(1200); };
+        worker.onerror = () => {
+          worker.terminate(); state.guideWorker = null;
+          if (state.guideBusy) { state.guideBusy = false; resetGuideResult(true); }
+        };
         return worker;
       }
 
@@ -1804,21 +1891,29 @@ SOFTWARE.</pre>
         const ratio = cameraStage.clientWidth / cameraStage.clientHeight; const size = analysisSizeForRatio(ratio);
         referenceAnalysisCanvas.width = size.width; referenceAnalysisCanvas.height = size.height;
         analysisCanvas.width = size.width; analysisCanvas.height = size.height;
-        drawImageCover(state.referenceImage, referenceAnalysisCanvas);
-        state.guideReference = referenceAnalysisCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, size.width, size.height).data;
-        state.guideStable = null; state.guideFailures = 0; state.guideDisplayKey = null; state.guideCandidateKey = null; state.guideCandidateCount = 0; return true;
+        const ctx = referenceAnalysisCanvas.getContext('2d', { willReadFrequently: true });
+        drawAlignedReference(referenceAnalysisCanvas);
+        state.guideReference = ctx.getImageData(0, 0, size.width, size.height).data;
+        return true;
+      }
+
+      function resetGuideResult(unavailable = false) {
+        state.guideStable = null; state.guideFailures = unavailable ? guideFailureLimit : 0;
+        state.guideDisplayKey = null; state.guideCandidateKey = null; state.guideCandidateCount = 0;
+        renderGuideState();
       }
 
       function stopGuideLoop(clearDisplay = false) {
-        if (state.guideTimer) clearTimeout(state.guideTimer); state.guideTimer = 0; state.guideBusy = false; state.guideGeneration += 1;
-        if (clearDisplay) { state.guideStable = null; state.guideFailures = 0; state.guideDisplayKey = null; state.guideCandidateKey = null; state.guideCandidateCount = 0; renderGuideState(null); }
+        clearTimeout(state.guideTimer);
+        state.guideTimer = 0; state.guideBusy = false; state.guideGeneration += 1;
+        state.guideReference = null;
+        if (clearDisplay) resetGuideResult();
       }
 
       function startGuideLoop() {
-        stopGuideLoop(false); state.guideGeneration += 1;
-        if (state.manualAdjust) { renderGuideState(null); return; }
-        if (!state.guideEnabled || !state.stream || !prepareGuideReference() || !ensureGuideWorker()) { renderGuideState(null, !state.guideEnabled ? false : true); return; }
-        renderGuideState(null); scheduleGuideFrame(240);
+        // Reject old worker replies immediately. Rebuild once after a burst of slider or resize events.
+        stopGuideLoop(true);
+        scheduleGuideFrame(240);
       }
 
       function scheduleGuideFrame(delay = 800) {
@@ -1829,22 +1924,29 @@ SOFTWARE.</pre>
 
       function runGuideFrame() {
         state.guideTimer = 0;
-        if (!state.guideEnabled || state.manualAdjust || !state.stream || state.phase !== 'camera' || state.guideBusy || !state.guideReference || !cameraVideo.videoWidth) return;
+        if (!state.guideEnabled || state.manualAdjust || !state.stream || state.phase !== 'camera' || state.guideBusy || !cameraVideo.videoWidth) return;
         try {
-          const width = analysisCanvas.width; const height = analysisCanvas.height; const ratio = width / height;
-          const crop = visibleVideoCrop(cameraVideo, ratio); const ctx = analysisCanvas.getContext('2d', { willReadFrequently: true });
+          if (!state.guideReference && (!ensureGuideWorker() || !prepareGuideReference())) {
+            resetGuideResult(true); return;
+          }
+          const width = analysisCanvas.width; const height = analysisCanvas.height;
+          const crop = visibleMediaCrop(cameraVideo); const ctx = analysisCanvas.getContext('2d', { willReadFrequently: true });
           ctx.drawImage(cameraVideo, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, width, height);
           const current = ctx.getImageData(0, 0, width, height).data;
           state.guideBusy = true;
           state.guideWorker.postMessage({ type: 'analyze', generation: state.guideGeneration, width, height, reference: state.guideReference, current });
-        } catch (error) { state.guideBusy = false; state.guideFailures += 1; if (state.guideFailures >= 3) { state.guideStable = null; state.guideDisplayKey = null; state.guideCandidateKey = null; state.guideCandidateCount = 0; renderGuideState(null, true); } scheduleGuideFrame(1100); }
+        } catch {
+          state.guideBusy = false;
+          if (!state.guideReference) { resetGuideResult(true); return; }
+          handleGuideResult(null); scheduleGuideFrame(1100);
+        }
       }
 
       function handleGuideResult(result) {
         if (!state.guideEnabled || state.phase !== 'camera') return;
         if (!result?.reliable) {
           state.guideFailures += 1;
-          if (state.guideFailures >= 3) { state.guideStable = null; state.guideDisplayKey = null; state.guideCandidateKey = null; state.guideCandidateCount = 0; renderGuideState(null, true); }
+          if (state.guideFailures >= guideFailureLimit) resetGuideResult(true);
           return;
         }
         state.guideFailures = 0;
@@ -1859,7 +1961,7 @@ SOFTWARE.</pre>
           angle: (previous?.angle ?? result.angle) * (1 - alpha) + result.angle * alpha
         };
         updateGuideDisplayKey(state.guideStable);
-        renderGuideState(state.guideStable);
+        renderGuideState();
       }
 
       function guideInstructionKey(result) {
@@ -1890,11 +1992,15 @@ SOFTWARE.</pre>
         return state.guideDisplayKey;
       }
 
-      function renderGuideState(result = state.guideStable, unavailable = false) {
+      function renderGuideState() {
+        const result = state.guideStable;
+        const unavailable = state.guideFailures >= guideFailureLimit;
+        const hint = state.manualAdjust ? 'manualAdjustActive' : !state.guideEnabled ? 'guideOff' : unavailable ? 'guideUnavailableSub' : 'cameraHint';
+        $('#cameraTitle').textContent = translate(hint);
         const instruction = $('#guideInstruction'); const main = $('#guideInstructionText'); const sub = $('#guideInstructionSub'); const pill = $('#guideScorePill'); const score = $('#guideScoreText');
         if (!instruction || !main || !pill) return;
         instruction.classList.remove('is-close', 'is-unavailable'); pill.classList.add('is-muted'); pill.classList.remove('is-hidden');
-        if (state.manualAdjust) { main.textContent = translate('manualAdjustActive'); sub.textContent = translate('manualAdjustActiveSub'); score.textContent = '—'; pill.classList.add('is-hidden'); return; }
+        if (state.manualAdjust) { main.textContent = translate('manualAdjustActive'); sub.textContent = translate(state.guideEnabled ? 'manualAdjustActiveSub' : 'guideOff'); score.textContent = '—'; pill.classList.add('is-hidden'); return; }
         if (!state.guideEnabled) { main.textContent = translate('guideOff'); sub.textContent = translate('gestureHint'); score.textContent = '—'; pill.classList.add('is-hidden'); return; }
         if (unavailable) { main.textContent = translate('guideUnavailable'); sub.textContent = translate('guideUnavailableSub'); score.textContent = '—'; instruction.classList.add('is-unavailable'); return; }
         if (!result?.reliable) { main.textContent = translate('guidePreparing'); sub.textContent = translate('gestureHint'); score.textContent = translate('guidePreparingShort'); return; }
@@ -1907,13 +2013,7 @@ SOFTWARE.</pre>
         manualAdjustToggle.checked = state.manualAdjust;
         cameraStage.classList.toggle('is-adjusting', state.manualAdjust);
         state.pointers.clear(); state.twoPointerGesture = null; state.onePointerLast = null;
-        if (state.manualAdjust) {
-          stopGuideLoop(false); renderGuideState(null);
-        } else if (state.phase === 'camera' && state.stream && state.guideEnabled) {
-          startGuideLoop();
-        } else {
-          renderGuideState(state.guideStable);
-        }
+        startGuideLoop();
       }
 
       function updateTimerUi() {
@@ -1926,28 +2026,47 @@ SOFTWARE.</pre>
         });
       }
 
+      function setTimerOpen(open) {
+        if (open) {
+          AppToast.hide();
+          if (!desktopCamera.matches) overlaySettings.open = false;
+        }
+        timerPopover.hidden = !open;
+        timerButton.setAttribute('aria-expanded', String(open));
+      }
+
       function setTimerSeconds(seconds) {
-        state.timerSeconds = [0, 3, 5, 10].includes(Number(seconds)) ? Number(seconds) : 0; timerPopover.hidden = true; $('#timerButton').setAttribute('aria-expanded', 'false'); updateTimerUi();
+        state.timerSeconds = [0, 3, 5, 10].includes(seconds) ? seconds : 0;
+        setTimerOpen(false);
+        updateTimerUi();
+        timerButton.focus({ preventScroll: true });
       }
 
       function cancelCountdown(silent = false) {
-        if (state.countdownTimer) clearTimeout(state.countdownTimer); state.countdownTimer = 0;
-        const wasActive = state.countdownActive; state.countdownActive = false; $('#countdownOverlay').hidden = true; $('#countdownCancelButton').hidden = true;
-        $('#timerButton').disabled = false;
-        if (state.phase === 'camera') { shutterButton.disabled = false; switchCameraButton.disabled = state.cameraCount === 1; }
-        if (wasActive && !silent) AppToast.show({ message: translate('timerCancelled') });
+        if (!state.countdownActive) return;
+        clearTimeout(state.countdownTimer);
+        state.countdownTimer = 0; state.countdownActive = false;
+        $('#countdownOverlay').hidden = true;
+        syncCaptureControls();
+        if (!silent) {
+          shutterButton.focus({ preventScroll: true });
+          AppToast.show({ message: translate('timerCancelled') });
+        }
       }
 
       function beginCountdown() {
         if (state.phase !== 'camera' || !state.stream || shutterButton.disabled || state.countdownActive || !state.timerSeconds) return;
-        state.countdownActive = true; shutterButton.disabled = true; switchCameraButton.disabled = true; $('#timerButton').disabled = true;
-        $('#countdownOverlay').hidden = false; $('#countdownCancelButton').hidden = false;
+        AppToast.hide();
+        setTimerOpen(false);
+        state.countdownActive = true; syncCaptureControls();
         let remaining = state.timerSeconds; $('#countdownNumber').textContent = String(remaining);
+        $('#countdownOverlay').hidden = false;
+        countdownCancelButton.focus({ preventScroll: true });
         const tick = () => {
           if (!state.countdownActive) return;
           remaining -= 1;
           if (remaining <= 0) {
-            state.countdownActive = false; $('#countdownOverlay').hidden = true; $('#countdownCancelButton').hidden = true; $('#timerButton').disabled = false; shutterButton.disabled = false;
+            cancelCountdown(true);
             capturePhoto(); return;
           }
           $('#countdownNumber').textContent = String(remaining); state.countdownTimer = window.setTimeout(tick, 1000);
@@ -2009,14 +2128,14 @@ SOFTWARE.</pre>
         return 'cameraGeneric';
       }
       async function requestCameraStream() {
-        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('Camera API requires a secure context (HTTPS or localhost).'), { code: 'INSECURE_CONTEXT' });
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('Camera API unavailable.');
         const constraints = { audio: false, video: { facingMode: { ideal: state.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } } };
         return navigator.mediaDevices.getUserMedia(constraints);
       }
       function syncCaptureControls() {
         const cameraReady = Boolean(state.stream && cameraVideo.videoWidth && state.phase === 'camera' && !state.countdownActive);
         shutterButton.disabled = !cameraReady;
-        $('#timerButton').disabled = !cameraReady;
+        timerButton.disabled = !cameraReady;
         switchCameraButton.disabled = !cameraReady || state.cameraCount === 1;
       }
       async function attachStream(stream, generation) {
@@ -2054,7 +2173,7 @@ SOFTWARE.</pre>
           showScreen('camera'); setManualAdjust(false); renderOverlayMode(); syncCaptureControls();
         } catch (error) {
           if (generation !== state.cameraGeneration) return;
-          stopCameraStream(); showScreen(state.capturedBlob ? 'result' : 'ready'); showCameraError(error?.code === 'INSECURE_CONTEXT' ? 'cameraSecure' : cameraErrorKey(error), error);
+          stopCameraStream(); showScreen(state.capturedBlob ? 'result' : 'ready'); showCameraError(cameraErrorKey(error));
         } finally {
           if (state.phase !== 'starting-camera' && state.phase !== 'loading-reference') {
             $('#startCameraButton').disabled = false; $('#startCameraButton span').textContent = translate('startCamera');
@@ -2076,38 +2195,45 @@ SOFTWARE.</pre>
             renderOverlayMode(); startGuideLoop(); AppToast.show({ message: translate('cameraSwitchFailed') });
           } catch (fallbackError) {
             if (generation !== state.cameraGeneration) return;
-            stopCameraStream(); showScreen(state.capturedBlob ? 'result' : 'ready'); showCameraError(cameraErrorKey(fallbackError), fallbackError);
+            stopCameraStream(); showScreen(state.capturedBlob ? 'result' : 'ready'); showCameraError(cameraErrorKey(fallbackError));
           }
         } finally {
           if (generation === state.cameraGeneration && state.phase === 'camera') syncCaptureControls();
         }
       }
 
-      function visibleVideoCrop(video, stageRatio) {
-        const vw = video.videoWidth; const vh = video.videoHeight; const videoRatio = vw / vh;
-        if (videoRatio > stageRatio) {
-          const sw = vh * stageRatio; return { sx: (vw - sw) / 2, sy: 0, sw, sh: vh };
+      function visibleMediaCrop(media) {
+        // Use the preview ratio even when the analysis or JPEG dimensions are rounded.
+        const stageRatio = cameraStage.clientWidth / cameraStage.clientHeight;
+        const width = media.videoWidth || media.naturalWidth;
+        const height = media.videoHeight || media.naturalHeight;
+        if (width / height > stageRatio) {
+          const sw = height * stageRatio; return { sx: (width - sw) / 2, sy: 0, sw, sh: height };
         }
-        const sh = vw / stageRatio; return { sx: 0, sy: (vh - sh) / 2, sw: vw, sh };
+        const sh = width / stageRatio; return { sx: 0, sy: (height - sh) / 2, sw: width, sh };
       }
       function drawAlignedReference(canvas) {
         const image = state.referenceImage; if (!image) throw new Error('Reference image missing.');
-        const ctx = canvas.getContext('2d'); const cw = canvas.width; const ch = canvas.height;
-        ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = '#111'; ctx.fillRect(0, 0, cw, ch);
-        const cover = Math.max(cw / image.naturalWidth, ch / image.naturalHeight);
-        const dw = image.naturalWidth * cover; const dh = image.naturalHeight * cover;
+        const ctx = canvas.getContext('2d');
+        const width = cameraStage.clientWidth; const height = cameraStage.clientHeight;
+        const crop = visibleMediaCrop(image);
         const t = state.transform;
-        ctx.save(); ctx.translate(cw / 2 + (t.tx / 100) * cw, ch / 2 + (t.ty / 100) * ch); ctx.rotate(t.rotation * Math.PI / 180); ctx.scale(t.scale, t.scale);
-        ctx.drawImage(image, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+        ctx.save();
+        ctx.fillStyle = '#111'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Match CSS: crop to the stage first, then transform the element about its center.
+        ctx.scale(canvas.width / width, canvas.height / height);
+        ctx.translate(width * (.5 + t.tx / 100), height * (.5 + t.ty / 100));
+        ctx.rotate(t.rotation * Math.PI / 180); ctx.scale(t.scale, t.scale);
+        ctx.drawImage(image, crop.sx, crop.sy, crop.sw, crop.sh, -width / 2, -height / 2, width, height);
+        ctx.restore();
       }
       function canvasToBlob(canvas, type = 'image/jpeg', quality = .92) { return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Canvas encoding failed.')), type, quality)); }
       async function capturePhoto() {
         if (state.phase !== 'camera' || !state.stream || !cameraVideo.videoWidth || shutterButton.disabled) return;
         const generation = state.cameraGeneration;
-        shutterButton.disabled = true; switchCameraButton.disabled = true; $('#timerButton').disabled = true; state.phase = 'capturing';
+        shutterButton.disabled = true; switchCameraButton.disabled = true; timerButton.disabled = true; state.phase = 'capturing';
         try {
-          const stageRatio = cameraStage.clientWidth / cameraStage.clientHeight;
-          const crop = visibleVideoCrop(cameraVideo, stageRatio);
+          const crop = visibleMediaCrop(cameraVideo);
           const maxLongSide = 2400; const cropLong = Math.max(crop.sw, crop.sh); const downscale = Math.min(1, maxLongSide / cropLong);
           const outputWidth = Math.max(1, Math.round(crop.sw * downscale)); const outputHeight = Math.max(1, Math.round(crop.sh * downscale));
           const captureCanvas = $('#captureCanvas'); captureCanvas.width = outputWidth; captureCanvas.height = outputHeight;
@@ -2223,7 +2349,9 @@ SOFTWARE.</pre>
         return `photo-reenact-${yyyy}-${mm}-${dd}`;
       }
       function normalizeFilenameBase(value = outputFilename.value) {
-        const cleaned = String(value || '').replace(/\.jpe?g$/i, '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/\s+/g, ' ').replace(/[. ]+$/g, '').trim().slice(0, 110);
+        const suffix = /(?:\.(?:jpe?g|png|webp|html?)|[. -])+$/i;
+        const cleaned = String(value || '').replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '-')
+          .replace(/\s+/g, ' ').trim().replace(suffix, '').slice(0, 110).replace(suffix, '');
         return cleaned || defaultFilenameBase();
       }
       function downloadBlob(blob, filename) {
@@ -2303,7 +2431,7 @@ SOFTWARE.</pre>
       }
       function openHtmlExportDialog() { if (state.capturedBlob && state.alignedBeforeBlob) exportHtmlDialog.showModal(); }
       function openRetakeDialog() { if (state.phase === 'result' && state.capturedBlob) $('#retakeDialog').showModal(); }
-      async function retake() { $('#retakeDialog').close(); if (state.phase !== 'result') return; shutterButton.disabled = false; $('#timerButton').disabled = false; showScreen('ready'); await startCamera(); }
+      async function retake() { $('#retakeDialog').close(); if (state.phase !== 'result') return; shutterButton.disabled = false; timerButton.disabled = false; showScreen('ready'); await startCamera(); }
       function chooseNewReference() { fileInput.value = ''; fileInput.click(); }
 
       // Pointer gestures use percentage translation so the alignment survives moderate stage resizing.
@@ -2364,21 +2492,36 @@ SOFTWARE.</pre>
       switchCameraButton.addEventListener('click', switchCamera);
       shutterButton.addEventListener('click', requestCapture);
       $('#resetOverlayButton').addEventListener('click', () => resetOverlay());
-      $('#timerButton').addEventListener('click', event => { event.stopPropagation(); overlaySettings.open = false; timerPopover.hidden = !timerPopover.hidden; $('#timerButton').setAttribute('aria-expanded', timerPopover.hidden ? 'false' : 'true'); });
+      timerButton.addEventListener('click', () => setTimerOpen(timerPopover.hidden));
+      desktopCamera.addEventListener('change', () => {
+        if (state.phase === 'camera') overlaySettings.open = desktopCamera.matches;
+      });
       overlaySettings.addEventListener('toggle', () => {
         cameraStage.classList.toggle('settings-open', overlaySettings.open);
-        if (overlaySettings.open) { timerPopover.hidden = true; $('#timerButton').setAttribute('aria-expanded', 'false'); }
+        if (overlaySettings.open) { setTimerOpen(false); AppToast.hide(); }
       });
       document.querySelectorAll('.timer-option').forEach(button => button.addEventListener('click', () => setTimerSeconds(Number(button.dataset.timer || 0))));
-      document.addEventListener('click', event => { if (!event.target.closest('.timer-control')) { timerPopover.hidden = true; $('#timerButton').setAttribute('aria-expanded', 'false'); } if (overlaySettings.open && !event.target.closest('#overlaySettings')) overlaySettings.open = false; });
-      $('#countdownCancelButton').addEventListener('click', () => cancelCountdown(false));
-      guideToggle.addEventListener('change', () => { state.guideEnabled = guideToggle.checked; if (state.guideEnabled && !state.manualAdjust && state.phase === 'camera' && state.stream) startGuideLoop(); else stopGuideLoop(true); renderGuideState(); });
+      document.addEventListener('click', event => {
+        if (!timerPopover.hidden && !event.target.closest('.timer-control')) setTimerOpen(false);
+        if (!desktopCamera.matches && overlaySettings.open && !overlaySettings.contains(event.target)) overlaySettings.open = false;
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || helpDialog.open || state.phase !== 'camera') return;
+        if (!timerPopover.hidden) { setTimerOpen(false); timerButton.focus({ preventScroll: true }); }
+        else if (state.countdownActive) cancelCountdown();
+      });
+      window.addEventListener('resize', () => { if (!timerPopover.hidden) setTimerOpen(false); });
+      countdownCancelButton.addEventListener('click', () => cancelCountdown());
+      guideToggle.addEventListener('change', () => { state.guideEnabled = guideToggle.checked; startGuideLoop(); });
       manualAdjustToggle.addEventListener('change', () => setManualAdjust(manualAdjustToggle.checked));
       document.querySelectorAll('[data-overlay-mode]').forEach(button => button.addEventListener('click', () => setOverlayMode(button.dataset.overlayMode)));
       splitRange.addEventListener('input', event => { setSplitPosition(event.target.value); });
       $('#opacityRange').addEventListener('input', event => { state.transform.opacity = Number(event.target.value) / 100; renderOverlayTransform(); });
-      $('#scaleRange').addEventListener('input', event => { state.transform.scale = Number(event.target.value) / 100; renderOverlayTransform(); });
-      $('#rotationRange').addEventListener('input', event => { state.transform.rotation = Number(event.target.value); renderOverlayTransform(); });
+      $('#scaleRange').addEventListener('input', event => { state.transform.scale = Number(event.target.value) / 100; renderOverlayTransform(); startGuideLoop(); });
+      $('#rotationRange').addEventListener('input', event => { state.transform.rotation = Number(event.target.value); renderOverlayTransform(); startGuideLoop(); });
+      const refreshStageGuide = () => { if (state.phase === 'camera') startGuideLoop(); };
+      if (typeof ResizeObserver === 'function') new ResizeObserver(refreshStageGuide).observe(cameraStage);
+      else window.addEventListener('resize', refreshStageGuide);
       cameraStage.addEventListener('pointerdown', onPointerDown); cameraStage.addEventListener('pointermove', onPointerMove); cameraStage.addEventListener('pointerup', onPointerEnd); cameraStage.addEventListener('pointercancel', onPointerEnd);
       cameraStage.addEventListener('wheel', onWheel, { passive: false });
       splitDivider.addEventListener('pointerdown', onSplitPointerDown);
@@ -2394,22 +2537,27 @@ SOFTWARE.</pre>
       document.querySelectorAll('[data-result-mode]').forEach(button => button.addEventListener('click', () => setResultCompareMode(button.dataset.resultMode)));
       outputFilename.addEventListener('blur', () => { outputFilename.value = normalizeFilenameBase(); });
       $('#savePhotoButton').addEventListener('click', savePhoto);
-      $('#saveCompareImageButton').addEventListener('click', () => saveComparisonImage().catch(error => { console.error(error); AppToast.show({ message: translate('captureFailed') }); }));
+      $('#saveCompareImageButton').addEventListener('click', () => saveComparisonImage().catch(() => AppToast.show({ message: translate('comparisonImageFailed') })));
       $('#saveCompareHtmlButton').addEventListener('click', openHtmlExportDialog);
       $('#closeExportHtmlButton').addEventListener('click', () => exportHtmlDialog.close());
       $('#cancelExportHtmlButton').addEventListener('click', () => exportHtmlDialog.close());
-      $('#confirmExportHtmlButton').addEventListener('click', () => { exportHtmlDialog.close(); saveComparisonHtml().catch(error => { console.error(error); AppToast.show({ message: translate('captureFailed') }); }); });
+      $('#confirmExportHtmlButton').addEventListener('click', () => { exportHtmlDialog.close(); saveComparisonHtml().catch(() => AppToast.show({ message: translate('comparisonHtmlFailed') })); });
       $('#retakeButton').addEventListener('click', openRetakeDialog);
       $('#closeRetakeDialogButton').addEventListener('click', () => $('#retakeDialog').close());
       $('#cancelRetakeButton').addEventListener('click', () => $('#retakeDialog').close());
       $('#confirmRetakeButton').addEventListener('click', () => retake().catch(error => { console.error(error); AppToast.show({ message: translate('cameraGeneric') }); }));
-      $('#retakeDialog').addEventListener('click', event => { const rect = $('#retakeDialog').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) $('#retakeDialog').close(); });
       $('#languageButton').addEventListener('click', toggleLanguage);
       $('#mobileLanguageButton').addEventListener('click', toggleLanguage);
       $('#helpButton').addEventListener('click', () => helpDialog.showModal());
       $('#mobileHelpButton').addEventListener('click', () => helpDialog.showModal());
       $('#closeHelpButton').addEventListener('click', () => helpDialog.close());
-      helpDialog.addEventListener('click', event => { const rect = helpDialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) helpDialog.close(); });
+      for (const dialog of [helpDialog, $('#retakeDialog'), exportHtmlDialog]) {
+        dialog.addEventListener('click', event => {
+          if (event.target !== dialog) return;
+          const rect = dialog.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        });
+      }
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) { stopGuideLoop(false); releaseScreenWakeLock(); }
         else if (state.phase === 'camera' && state.stream) { if (state.guideEnabled && !state.manualAdjust) startGuideLoop(); requestScreenWakeLock(); syncCaptureControls(); }
@@ -2422,7 +2570,7 @@ SOFTWARE.</pre>
           showScreen(state.capturedBlob ? 'result' : 'ready');
         } else if (state.phase === 'result' && state.resultCompareMode === 'blink') setResultCompareMode('blink');
       });
-      window.addEventListener('beforeunload', () => { stopCameraStream(); safeRevoke(state.referenceUrl); clearOutline(); clearCapture(); state.guideWorker?.terminate(); if (state.guideWorkerUrl) URL.revokeObjectURL(state.guideWorkerUrl); blobUrls.forEach(url => URL.revokeObjectURL(url)); });
+      window.addEventListener('beforeunload', () => { stopCameraStream(); safeRevoke(state.referenceUrl); clearOutline(); clearCapture(); state.guideWorker?.terminate(); blobUrls.forEach(url => URL.revokeObjectURL(url)); });
 
       state.language = detectLanguage();  $('#footerVersion').textContent = `v${APP_CONFIG.version}`; $('#buildVersion').textContent = APP_CONFIG.version; const buildDate = new Date(BUILD_MANIFEST.generatedAtUtc || ''); $('#builtAt').textContent = Number.isFinite(buildDate.getTime()) ? buildDate.toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : '—'; applyLanguage(); resetOverlay(true); setManualAdjust(false); renderOverlayMode(); showScreen('empty');
     })();

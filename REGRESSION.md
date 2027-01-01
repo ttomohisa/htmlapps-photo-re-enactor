@@ -1,4 +1,4 @@
-# Comparison export regressions
+# Camera and comparison export regressions
 
 Run the full check with Node.js 20+ and PowerShell:
 
@@ -6,7 +6,20 @@ Run the full check with Node.js 20+ and PowerShell:
 ./scripts/check-repository.ps1
 ```
 
-The check runs `node --test tests/comparison-export.test.cjs` against source, the checked-in root release, generated readable HTML, and the gzip-restored self-extract payload. To inspect one variant separately, set `PHOTO_EXPORT_HTML` to its path.
+The check runs `tests/camera-controls.test.cjs` and `tests/comparison-export.test.cjs` against source, the checked-in root release, generated readable HTML, and the gzip-restored self-extract payload. To inspect one variant separately, set `PHOTO_EXPORT_HTML` to its path and run the test with `node --test`.
+
+## Camera
+
+The camera tests record canvas drawing calls, simulate worker replies and control the timer clock. They check alignment in both orientations, stale replies, manual pause and resume, slider changes, reset, unavailable guidance and cancelling a countdown before taking another shot.
+
+Check the following in Japanese and English with a camera or a simulated camera on localhost.
+
+1. At 360 × 740, 740 × 360 and 568 × 320, open the timer with the settings panel open. Tap each of OFF, 3, 5 and 10. Verify that the panel stays closed and the dock shows the choice.
+2. Start a countdown. Check that the number and cancel button are clear of the guide, settings and dock. Cancel immediately and again after a tick. Verify shutter focus, an unchanged delay and no late capture. Repeat by keyboard at 1280 × 800.
+3. Adjust size and tilt while watching the preview, then reset. Enable manual adjustment, drag and pinch, then disable it. Rotate the viewport and compare the guide reference with the aligned Before image after shooting.
+4. Disable the guide or simulate an unavailable worker. Verify the camera hint in each language and take a photo. Try a camera permission failure and switch languages with Details open.
+
+## Comparison exports
 
 The tests execute the actual export and reference-replacement functions with synthetic Blob, FileReader, Image, and Canvas boundaries. They cover:
 
